@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 45;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXAggregateTarget section */
@@ -23,6 +23,12 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		2A5923B02E733D56007D1A69 /* fuzzy.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923AF2E733D56007D1A69 /* fuzzy.c */; };
+		2A5923B22E733D98007D1A69 /* linematch.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923B12E733D98007D1A69 /* linematch.c */; };
+		2A5923B42E733DED007D1A69 /* tabpanel.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923B32E733DED007D1A69 /* tabpanel.c */; };
+		2A5923B62E73BE30007D1A69 /* tuple.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923B52E73BE30007D1A69 /* tuple.c */; };
+		2A5923B82E73BE62007D1A69 /* vim9generics.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923B72E73BE62007D1A69 /* vim9generics.c */; };
+		2A5923BC2E73C08C007D1A69 /* gc.c in Sources */ = {isa = PBXBuildFile; fileRef = 2A5923BB2E73C08C007D1A69 /* gc.c */; };
 		3E1E23B81FB5113800A170B5 /* terminal.c in Sources */ = {isa = PBXBuildFile; fileRef = 3E1E23B61FB5112A00A170B5 /* terminal.c */; };
 		3E1E23B91FB5113B00A170B5 /* pty.c in Sources */ = {isa = PBXBuildFile; fileRef = 3E1E23B71FB5112A00A170B5 /* pty.c */; };
 		3EB3C1191DD4FA2E00E46356 /* channel.c in Sources */ = {isa = PBXBuildFile; fileRef = 3E452F9C1DD4F15D001BF7DB /* channel.c */; };
@@ -83,6 +89,12 @@
 		4CD04E491039DE7E001C87D5 /* os_unix.c in Sources */ = {isa = PBXBuildFile; fileRef = 4CD04C0310361A30001C87D5 /* os_unix.c */; };
 		4CD04E99103A0215001C87D5 /* libncurses.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 4CD04E98103A0215001C87D5 /* libncurses.tbd */; settings = {ATTRIBUTES = (Required, ); }; };
 		4CD04EBA103CB215001C87D5 /* xxd.c in Sources */ = {isa = PBXBuildFile; fileRef = 4CD04D5710361A31001C87D5 /* xxd.c */; };
+		A95B22D326C71B3100C9B2F5 /* alloc.c in Sources */ = {isa = PBXBuildFile; fileRef = A95B22D226C71B3100C9B2F5 /* alloc.c */; };
+		A962ED9A27864C8A00D3CCF4 /* vim9expr.c in Sources */ = {isa = PBXBuildFile; fileRef = A962ED9727864C8A00D3CCF4 /* vim9expr.c */; };
+		A962ED9B27864C8A00D3CCF4 /* vim9instr.c in Sources */ = {isa = PBXBuildFile; fileRef = A962ED9827864C8A00D3CCF4 /* vim9instr.c */; };
+		A962ED9C27864C8A00D3CCF4 /* vim9cmds.c in Sources */ = {isa = PBXBuildFile; fileRef = A962ED9927864C8A00D3CCF4 /* vim9cmds.c */; };
+		A9B45A1926B9C4BF0010671E /* float.c in Sources */ = {isa = PBXBuildFile; fileRef = A9B45A1826B9C4BF0010671E /* float.c */; };
+		A9B45A1B26B9C5080010671E /* strings.c in Sources */ = {isa = PBXBuildFile; fileRef = A9B45A1A26B9C5080010671E /* strings.c */; };
 		A9C135A325103D320052BC57 /* job.c in Sources */ = {isa = PBXBuildFile; fileRef = A9C135A225103CC10052BC57 /* job.c */; };
 		A9C135A525103D840052BC57 /* match.c in Sources */ = {isa = PBXBuildFile; fileRef = A9C135A425103D840052BC57 /* match.c */; };
 		A9C135A725103DDF0052BC57 /* help.c in Sources */ = {isa = PBXBuildFile; fileRef = A9C135A625103DDF0052BC57 /* help.c */; };
@@ -119,6 +131,7 @@
 		C1119FAF2245DA330072C208 /* indent.c in Sources */ = {isa = PBXBuildFile; fileRef = C1119FAE2245DA330072C208 /* indent.c */; };
 		C12D91A3228213B000501F22 /* debugger.c in Sources */ = {isa = PBXBuildFile; fileRef = C12D91A2228213B000501F22 /* debugger.c */; };
 		C12D91C1228214E800501F22 /* usercmd.c in Sources */ = {isa = PBXBuildFile; fileRef = C12D91C0228214E800501F22 /* usercmd.c */; };
+		C17B0B912939004B000BD8D8 /* logfile.c in Sources */ = {isa = PBXBuildFile; fileRef = C17B0B902939004B000BD8D8 /* logfile.c */; };
 		C18E31EE2327271B00A8F600 /* scriptfile.c in Sources */ = {isa = PBXBuildFile; fileRef = C18E31ED2327270D00A8F600 /* scriptfile.c */; };
 		C18E31F12327285B00A8F600 /* evalvars.c in Sources */ = {isa = PBXBuildFile; fileRef = C18E31F02327285B00A8F600 /* evalvars.c */; };
 		C18E31F4232728D000A8F600 /* evalbuffer.c in Sources */ = {isa = PBXBuildFile; fileRef = C18E31F3232728D000A8F600 /* evalbuffer.c */; };
@@ -142,6 +155,7 @@
 		C1AA54E2234F945A00C82C5B /* popupmenu.c in Sources */ = {isa = PBXBuildFile; fileRef = C1AA54E1234F945A00C82C5B /* popupmenu.c */; };
 		C1AA54E4234F948200C82C5B /* spellsuggest.c in Sources */ = {isa = PBXBuildFile; fileRef = C1AA54E3234F948100C82C5B /* spellsuggest.c */; };
 		C1AA54E6234F94A900C82C5B /* drawline.c in Sources */ = {isa = PBXBuildFile; fileRef = C1AA54E5234F94A900C82C5B /* drawline.c */; };
+		C1C241B42971BDBC00AE4D30 /* vim9class.c in Sources */ = {isa = PBXBuildFile; fileRef = C1C241B32971BDBC00AE4D30 /* vim9class.c */; };
 		C1F2AD95230611F700B8602B /* popupwin.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F2AD94230611EB00B8602B /* popupwin.c */; };
 		C1F2AD972306122A00B8602B /* testing.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F2AD962306122400B8602B /* testing.c */; };
 		C1F2AD992306125600B8602B /* cmdhist.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F2AD982306125300B8602B /* cmdhist.c */; };
@@ -152,7 +166,6 @@
 		C1F2ADA3230613E900B8602B /* viminfo.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F2ADA2230613E600B8602B /* viminfo.c */; };
 		C1F2ADA52306141A00B8602B /* session.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F2ADA42306141400B8602B /* session.c */; };
 		C1F5C24A2269120900D90B6C /* insexpand.c in Sources */ = {isa = PBXBuildFile; fileRef = C1F5C2492269120400D90B6C /* insexpand.c */; };
-		C9DF38441489D5CD001ADB39 /* if_ruby.c in Sources */ = {isa = PBXBuildFile; fileRef = C9DF38431489D5CD001ADB39 /* if_ruby.c */; settings = {COMPILER_FLAGS = "-I$(SDKROOT)/System/Library/Frameworks/Ruby.framework/Headers"; }; };
 		FCEA259912357FDB00430E38 /* blowfish.c in Sources */ = {isa = PBXBuildFile; fileRef = FCEA259812357FDB00430E38 /* blowfish.c */; };
 		FCEA25A21235809000430E38 /* sha256.c in Sources */ = {isa = PBXBuildFile; fileRef = FCEA25A11235809000430E38 /* sha256.c */; };
 /* End PBXBuildFile section */
@@ -182,6 +195,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		2A5923AF2E733D56007D1A69 /* fuzzy.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = fuzzy.c; path = src/fuzzy.c; sourceTree = "<group>"; };
+		2A5923B12E733D98007D1A69 /* linematch.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = linematch.c; path = src/linematch.c; sourceTree = SOURCE_ROOT; };
+		2A5923B32E733DED007D1A69 /* tabpanel.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = tabpanel.c; path = src/tabpanel.c; sourceTree = "<group>"; };
+		2A5923B52E73BE30007D1A69 /* tuple.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = tuple.c; path = src/tuple.c; sourceTree = "<group>"; };
+		2A5923B72E73BE62007D1A69 /* vim9generics.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = vim9generics.c; path = src/vim9generics.c; sourceTree = "<group>"; };
+		2A5923BB2E73C08C007D1A69 /* gc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = gc.c; path = src/gc.c; sourceTree = "<group>"; };
 		3E1E23B61FB5112A00A170B5 /* terminal.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = terminal.c; path = src/terminal.c; sourceTree = "<group>"; };
 		3E1E23B71FB5112A00A170B5 /* pty.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = pty.c; path = src/pty.c; sourceTree = "<group>"; };
 		3E452F9C1DD4F15D001BF7DB /* channel.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = channel.c; path = src/channel.c; sourceTree = "<group>"; };
@@ -1171,7 +1190,6 @@
 		4C9BEBB610484D5400182AEE /* latin1.ps */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = latin1.ps; sourceTree = "<group>"; };
 		4C9BEBB710484D5400182AEE /* mac-roman.ps */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = "mac-roman.ps"; sourceTree = "<group>"; };
 		4C9BEBB810484D5400182AEE /* prolog.ps */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = prolog.ps; sourceTree = "<group>"; };
-		4C9BEBB910484D5400182AEE /* rgb.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = rgb.txt; sourceTree = "<group>"; };
 		4C9BEBBA10484D5400182AEE /* scripts.vim */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = scripts.vim; sourceTree = "<group>"; };
 		4C9BEBBD10484D5400182AEE /* af_ZA.diff */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = af_ZA.diff; sourceTree = "<group>"; };
 		4C9BEBBE10484D5400182AEE /* main.aap */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = main.aap; sourceTree = "<group>"; };
@@ -1934,7 +1952,6 @@
 		4CD04B9F10361A30001C87D5 /* hardcopy.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = hardcopy.c; path = src/hardcopy.c; sourceTree = "<group>"; };
 		4CD04BA010361A30001C87D5 /* hashtab.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = hashtab.c; path = src/hashtab.c; sourceTree = "<group>"; };
 		4CD04BA110361A30001C87D5 /* if_cscope.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = if_cscope.c; path = src/if_cscope.c; sourceTree = "<group>"; };
-		4CD04BA210361A30001C87D5 /* if_cscope.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = if_cscope.h; path = src/if_cscope.h; sourceTree = "<group>"; };
 		4CD04BAF10361A30001C87D5 /* if_xcmdsrv.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = if_xcmdsrv.c; path = src/if_xcmdsrv.c; sourceTree = "<group>"; };
 		4CD04BBC10361A30001C87D5 /* keymap.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = keymap.h; path = src/keymap.h; sourceTree = "<group>"; };
 		4CD04BBF10361A30001C87D5 /* macros.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = macros.h; path = src/macros.h; sourceTree = "<group>"; };
@@ -1973,19 +1990,14 @@
 		4CD04C2310361A30001C87D5 /* fold.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = fold.pro; sourceTree = "<group>"; };
 		4CD04C2410361A30001C87D5 /* getchar.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = getchar.pro; sourceTree = "<group>"; };
 		4CD04C2510361A30001C87D5 /* gui.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui.pro; sourceTree = "<group>"; };
-		4CD04C2610361A30001C87D5 /* gui_athena.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_athena.pro; sourceTree = "<group>"; };
 		4CD04C2710361A30001C87D5 /* gui_beval.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_beval.pro; sourceTree = "<group>"; };
 		4CD04C2810361A30001C87D5 /* gui_gtk.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_gtk.pro; sourceTree = "<group>"; };
 		4CD04C2910361A30001C87D5 /* gui_gtk_x11.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_gtk_x11.pro; sourceTree = "<group>"; };
-		4CD04C2A10361A30001C87D5 /* gui_mac.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_mac.pro; sourceTree = "<group>"; };
 		4CD04C2B10361A30001C87D5 /* gui_motif.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_motif.pro; sourceTree = "<group>"; };
 		4CD04C2C10361A30001C87D5 /* gui_photon.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_photon.pro; sourceTree = "<group>"; };
-		4CD04C2D10361A30001C87D5 /* gui_riscos.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_riscos.pro; sourceTree = "<group>"; };
-		4CD04C2E10361A30001C87D5 /* gui_w16.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_w16.pro; sourceTree = "<group>"; };
 		4CD04C2F10361A30001C87D5 /* gui_w32.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_w32.pro; sourceTree = "<group>"; };
 		4CD04C3010361A30001C87D5 /* gui_x11.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_x11.pro; sourceTree = "<group>"; };
 		4CD04C3110361A30001C87D5 /* gui_xmdlg.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = gui_xmdlg.pro; sourceTree = "<group>"; };
-		4CD04C3210361A30001C87D5 /* hangulin.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = hangulin.pro; sourceTree = "<group>"; };
 		4CD04C3310361A30001C87D5 /* hardcopy.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = hardcopy.pro; sourceTree = "<group>"; };
 		4CD04C3410361A30001C87D5 /* hashtab.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = hashtab.pro; sourceTree = "<group>"; };
 		4CD04C3510361A30001C87D5 /* if_cscope.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = if_cscope.pro; sourceTree = "<group>"; };
@@ -2013,15 +2025,11 @@
 		4CD04C4B10361A30001C87D5 /* option.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = option.pro; sourceTree = "<group>"; };
 		4CD04C4C10361A30001C87D5 /* os_amiga.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_amiga.pro; sourceTree = "<group>"; };
 		4CD04C4D10361A30001C87D5 /* os_mac_conv.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_mac_conv.pro; sourceTree = "<group>"; };
-		4CD04C4E10361A30001C87D5 /* os_msdos.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_msdos.pro; sourceTree = "<group>"; };
 		4CD04C4F10361A30001C87D5 /* os_mswin.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_mswin.pro; sourceTree = "<group>"; };
 		4CD04C5010361A30001C87D5 /* os_qnx.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_qnx.pro; sourceTree = "<group>"; };
-		4CD04C5110361A30001C87D5 /* os_riscos.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_riscos.pro; sourceTree = "<group>"; };
 		4CD04C5210361A30001C87D5 /* os_unix.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_unix.pro; sourceTree = "<group>"; };
 		4CD04C5310361A30001C87D5 /* os_vms.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_vms.pro; sourceTree = "<group>"; };
-		4CD04C5410361A30001C87D5 /* os_win16.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_win16.pro; sourceTree = "<group>"; };
 		4CD04C5510361A30001C87D5 /* os_win32.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = os_win32.pro; sourceTree = "<group>"; };
-		4CD04C5610361A30001C87D5 /* popupmnu.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = popupmnu.pro; sourceTree = "<group>"; };
 		4CD04C5710361A30001C87D5 /* pty.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = pty.pro; sourceTree = "<group>"; };
 		4CD04C5810361A30001C87D5 /* quickfix.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = quickfix.pro; sourceTree = "<group>"; };
 		4CD04C5910361A30001C87D5 /* regexp.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = regexp.pro; sourceTree = "<group>"; };
@@ -2036,7 +2044,6 @@
 		4CD04C6210361A30001C87D5 /* undo.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = undo.pro; sourceTree = "<group>"; };
 		4CD04C6310361A30001C87D5 /* version.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = version.pro; sourceTree = "<group>"; };
 		4CD04C6410361A30001C87D5 /* window.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = window.pro; sourceTree = "<group>"; };
-		4CD04C6510361A30001C87D5 /* workshop.pro */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = workshop.pro; sourceTree = "<group>"; };
 		4CD04C6610361A30001C87D5 /* proto.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = proto.h; path = src/proto.h; sourceTree = "<group>"; };
 		4CD04C6810361A30001C87D5 /* quickfix.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = quickfix.c; path = src/quickfix.c; sourceTree = "<group>"; };
 		4CD04C6A10361A30001C87D5 /* regexp.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = regexp.c; path = src/regexp.c; sourceTree = "<group>"; };
@@ -2050,7 +2057,6 @@
 		4CD04C7510361A30001C87D5 /* Makefile */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.make; path = Makefile; sourceTree = "<group>"; };
 		4CD04C7610361A30001C87D5 /* tee.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = tee.c; sourceTree = "<group>"; };
 		4CD04C7710361A30001C87D5 /* term.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = term.c; path = src/term.c; sourceTree = "<group>"; };
-		4CD04C7810361A30001C87D5 /* term.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = term.h; path = src/term.h; sourceTree = "<group>"; };
 		4CD04C7910361A30001C87D5 /* termlib.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = termlib.c; path = src/termlib.c; sourceTree = "<group>"; };
 		4CD04C7B10361A30001C87D5 /* amiga.vim */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = amiga.vim; sourceTree = "<group>"; };
 		4CD04C7C10361A30001C87D5 /* dos.vim */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = dos.vim; sourceTree = "<group>"; };
@@ -2100,7 +2106,7 @@
 		4CD04CAD10361A31001C87D5 /* test26.ok */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test26.ok; sourceTree = "<group>"; };
 		4CD04CAE10361A31001C87D5 /* test27.in */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test27.in; sourceTree = "<group>"; };
 		4CD04CAF10361A31001C87D5 /* test27.ok */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test27.ok; sourceTree = "<group>"; };
-		4CD04CB010361A31001C87D5 /* test28.in */ = {isa = PBXFileReference; lastKnownFileType = file; path = test28.in; sourceTree = "<group>"; };
+		4CD04CB010361A31001C87D5 /* test28.in */ = {isa = PBXFileReference; lastKnownFileType = text; path = test28.in; sourceTree = "<group>"; };
 		4CD04CB110361A31001C87D5 /* test28.ok */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test28.ok; sourceTree = "<group>"; };
 		4CD04CB210361A31001C87D5 /* test29.in */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test29.in; sourceTree = "<group>"; };
 		4CD04CB310361A31001C87D5 /* test29.ok */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = test29.ok; sourceTree = "<group>"; };
@@ -2205,6 +2211,13 @@
 		4CD04E98103A0215001C87D5 /* libncurses.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libncurses.tbd; path = usr/lib/libncurses.tbd; sourceTree = SDKROOT; };
 		4CD04EB3103CAFC9001C87D5 /* xxd */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = xxd; sourceTree = BUILT_PRODUCTS_DIR; };
 		8DD76FB20486AB0100D96B5E /* vim */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = vim; sourceTree = BUILT_PRODUCTS_DIR; };
+		A926F27327A1C01300C68AFB /* termdefs.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = termdefs.h; path = src/termdefs.h; sourceTree = "<group>"; };
+		A95B22D226C71B3100C9B2F5 /* alloc.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = alloc.c; path = src/alloc.c; sourceTree = "<group>"; };
+		A962ED9727864C8A00D3CCF4 /* vim9expr.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = vim9expr.c; path = src/vim9expr.c; sourceTree = "<group>"; };
+		A962ED9827864C8A00D3CCF4 /* vim9instr.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = vim9instr.c; path = src/vim9instr.c; sourceTree = "<group>"; };
+		A962ED9927864C8A00D3CCF4 /* vim9cmds.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = vim9cmds.c; path = src/vim9cmds.c; sourceTree = "<group>"; };
+		A9B45A1826B9C4BF0010671E /* float.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = float.c; path = src/float.c; sourceTree = "<group>"; };
+		A9B45A1A26B9C5080010671E /* strings.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = strings.c; path = src/strings.c; sourceTree = "<group>"; };
 		A9C135A225103CC10052BC57 /* job.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = job.c; path = src/job.c; sourceTree = "<group>"; };
 		A9C135A425103D840052BC57 /* match.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = match.c; path = src/match.c; sourceTree = "<group>"; };
 		A9C135A625103DDF0052BC57 /* help.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = help.c; path = src/help.c; sourceTree = "<group>"; };
@@ -2266,10 +2279,10 @@
 		C12D91BA228214A000501F22 /* crypt_zip.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = crypt_zip.pro; sourceTree = "<group>"; };
 		C12D91BB228214A000501F22 /* userfunc.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = userfunc.pro; sourceTree = "<group>"; };
 		C12D91BC228214A100501F22 /* crypt.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = crypt.pro; sourceTree = "<group>"; };
-		C12D91BD228214A100501F22 /* os_beos.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = os_beos.pro; sourceTree = "<group>"; };
 		C12D91BE228214A100501F22 /* usercmd.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = usercmd.pro; sourceTree = "<group>"; };
 		C12D91BF228214A100501F22 /* findfile.pro */ = {isa = PBXFileReference; lastKnownFileType = text; path = findfile.pro; sourceTree = "<group>"; };
 		C12D91C0228214E800501F22 /* usercmd.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = usercmd.c; path = src/usercmd.c; sourceTree = "<group>"; };
+		C17B0B902939004B000BD8D8 /* logfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = logfile.c; path = src/logfile.c; sourceTree = "<group>"; };
 		C18E31ED2327270D00A8F600 /* scriptfile.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = scriptfile.c; path = src/scriptfile.c; sourceTree = "<group>"; };
 		C18E31F02327285B00A8F600 /* evalvars.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = evalvars.c; path = src/evalvars.c; sourceTree = "<group>"; };
 		C18E31F3232728D000A8F600 /* evalbuffer.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = evalbuffer.c; path = src/evalbuffer.c; sourceTree = "<group>"; };
@@ -2294,6 +2307,7 @@
 		C1AA54E1234F945A00C82C5B /* popupmenu.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = popupmenu.c; path = src/popupmenu.c; sourceTree = "<group>"; };
 		C1AA54E3234F948100C82C5B /* spellsuggest.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = spellsuggest.c; path = src/spellsuggest.c; sourceTree = "<group>"; };
 		C1AA54E5234F94A900C82C5B /* drawline.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = drawline.c; path = src/drawline.c; sourceTree = "<group>"; };
+		C1C241B32971BDBC00AE4D30 /* vim9class.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = vim9class.c; path = src/vim9class.c; sourceTree = "<group>"; };
 		C1F2AD94230611EB00B8602B /* popupwin.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = popupwin.c; path = src/popupwin.c; sourceTree = "<group>"; };
 		C1F2AD962306122400B8602B /* testing.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = testing.c; path = src/testing.c; sourceTree = "<group>"; };
 		C1F2AD982306125300B8602B /* cmdhist.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = cmdhist.c; path = src/cmdhist.c; sourceTree = "<group>"; };
@@ -2355,13 +2369,14 @@
 		08FB7795FE84155DC02AAC07 /* Source */ = {
 			isa = PBXGroup;
 			children = (
+				A95B22D226C71B3100C9B2F5 /* alloc.c */,
 				C10D6CBF2267A70F00E6E890 /* arabic.c */,
 				C18E31F72327293100A8F600 /* arglist.c */,
 				4CD04B3F10361A30001C87D5 /* ascii.h */,
 				4CD04B4010361A30001C87D5 /* auto */,
 				C1119FAA2245D9E90072C208 /* autocmd.c */,
-				C10BF7D32267911000A207D2 /* beval.c */,
 				C10BF7D22267911000A207D2 /* beval.h */,
+				C10BF7D32267911000A207D2 /* beval.c */,
 				C1119FA82245D9C00072C208 /* blob.c */,
 				FCEA259812357FDB00430E38 /* blowfish.c */,
 				4CD04B4B10361A30001C87D5 /* buffer.c */,
@@ -2374,8 +2389,8 @@
 				C1A08290243905D500F16C39 /* clipboard.c */,
 				C18E31F92327295500A8F600 /* cmdexpand.c */,
 				C1F2AD982306125300B8602B /* cmdhist.c */,
-				3ECDF48A1BDAA939009B95F1 /* crypt_zip.c */,
 				3ECDF48B1BDAA939009B95F1 /* crypt.c */,
+				3ECDF48A1BDAA939009B95F1 /* crypt_zip.c */,
 				C12D91A2228213B000501F22 /* debugger.c */,
 				3E452F9D1DD4F15D001BF7DB /* dict.c */,
 				4CD04B5410361A30001C87D5 /* diff.c */,
@@ -2390,8 +2405,8 @@
 				3E452F9E1DD4F15D001BF7DB /* evalfunc.c */,
 				C18E31F02327285B00A8F600 /* evalvars.c */,
 				C18E31FB2327297400A8F600 /* evalwindow.c */,
-				4CD04B5D10361A30001C87D5 /* ex_cmds.c */,
 				4CD04B5F10361A30001C87D5 /* ex_cmds.h */,
+				4CD04B5D10361A30001C87D5 /* ex_cmds.c */,
 				4CD04B6010361A30001C87D5 /* ex_cmds2.c */,
 				4CD04B6210361A30001C87D5 /* ex_docmd.c */,
 				4CD04B6410361A30001C87D5 /* ex_eval.c */,
@@ -2400,7 +2415,10 @@
 				4CD04B6910361A30001C87D5 /* fileio.c */,
 				C18E31F52327290100A8F600 /* filepath.c */,
 				C1119FA62245D99B0072C208 /* findfile.c */,
+				A9B45A1826B9C4BF0010671E /* float.c */,
 				4CD04B6B10361A30001C87D5 /* fold.c */,
+				2A5923AF2E733D56007D1A69 /* fuzzy.c */,
+				2A5923BB2E73C08C007D1A69 /* gc.c */,
 				4CD04B6C10361A30001C87D5 /* getchar.c */,
 				4CD04B6F10361A30001C87D5 /* globals.h */,
 				A9C135AC25103EC40052BC57 /* gui_xim.c */,
@@ -2409,19 +2427,20 @@
 				A9C135A625103DDF0052BC57 /* help.c */,
 				C1F2AD9A2306131700B8602B /* highlight.c */,
 				4CD04BA110361A30001C87D5 /* if_cscope.c */,
-				4CD04BA210361A30001C87D5 /* if_cscope.h */,
 				C9DF38431489D5CD001ADB39 /* if_ruby.c */,
 				4CD04BAF10361A30001C87D5 /* if_xcmdsrv.c */,
 				C1119FAE2245DA330072C208 /* indent.c */,
 				C1F5C2492269120400D90B6C /* insexpand.c */,
 				A9C135A225103CC10052BC57 /* job.c */,
-				3E452F9F1DD4F15D001BF7DB /* json_test.c */,
 				3E452FA01DD4F15D001BF7DB /* json.c */,
+				3E452F9F1DD4F15D001BF7DB /* json_test.c */,
 				C10BF7B422678FFB00A207D2 /* keyboard.c */,
 				4CD04BBC10361A30001C87D5 /* keymap.h */,
 				C1AA54CF234F926D00C82C5B /* libvterm */,
+				2A5923B12E733D98007D1A69 /* linematch.c */,
 				3E452FA11DD4F15D001BF7DB /* list.c */,
 				A9C135A825103E320052BC57 /* locale.c */,
+				C17B0B902939004B000BD8D8 /* logfile.c */,
 				4CD04BBF10361A30001C87D5 /* macros.h */,
 				4CD04BC110361A30001C87D5 /* main.c */,
 				C1F2ADA0230613C000B8602B /* map.c */,
@@ -2431,38 +2450,38 @@
 				4CD04BD710361A30001C87D5 /* memfile.c */,
 				4CD04BD810361A30001C87D5 /* memline.c */,
 				4CD04BD910361A30001C87D5 /* menu.c */,
-				3E452FA21DD4F15D001BF7DB /* message_test.c */,
 				4CD04BDA10361A30001C87D5 /* message.c */,
+				3E452FA21DD4F15D001BF7DB /* message_test.c */,
 				4CD04BDB10361A30001C87D5 /* misc1.c */,
 				4CD04BDC10361A30001C87D5 /* misc2.c */,
 				C1AA54D9234F937A00C82C5B /* mouse.c */,
 				4CD04BDE10361A30001C87D5 /* move.c */,
-				4CD04BE310361A30001C87D5 /* nbdebug.c */,
 				4CD04BE410361A30001C87D5 /* nbdebug.h */,
+				4CD04BE310361A30001C87D5 /* nbdebug.c */,
 				4CD04BE510361A30001C87D5 /* netbeans.c */,
 				4CD04BE610361A30001C87D5 /* normal.c */,
 				4CD04BE810361A30001C87D5 /* ops.c */,
-				4CD04BEA10361A30001C87D5 /* option.c */,
 				4CD04BEB10361A30001C87D5 /* option.h */,
+				4CD04BEA10361A30001C87D5 /* option.c */,
 				C1AA54D1234F92D600C82C5B /* optiondefs.h */,
 				C1AA54DF234F942800C82C5B /* optionstr.c */,
 				C101D14A230E13A10032FCED /* os_mac_conv.c */,
 				C101D14B230E13A10032FCED /* os_macosx.m */,
-				4CD04C0310361A30001C87D5 /* os_unix.c */,
 				4CD04C0510361A30001C87D5 /* os_unix.h */,
+				4CD04C0310361A30001C87D5 /* os_unix.c */,
 				4CD04C0610361A30001C87D5 /* os_unixx.h */,
 				C10BF7B922678FFB00A207D2 /* parser.c */,
 				C10BF7B722678FFB00A207D2 /* pen.c */,
 				C1AA54E1234F945A00C82C5B /* popupmenu.c */,
 				C1F2AD94230611EB00B8602B /* popupwin.c */,
 				C1F2AD9E2306139000B8602B /* profiler.c */,
-				4CD04C1610361A30001C87D5 /* proto */,
 				4CD04C6610361A30001C87D5 /* proto.h */,
+				4CD04C1610361A30001C87D5 /* proto */,
 				3E1E23B71FB5112A00A170B5 /* pty.c */,
 				4CD04C6810361A30001C87D5 /* quickfix.c */,
 				C10BF7BA22678FFC00A207D2 /* rect.h */,
-				4CD04C6A10361A30001C87D5 /* regexp.c */,
 				4CD04C6B10361A30001C87D5 /* regexp.h */,
+				4CD04C6A10361A30001C87D5 /* regexp.c */,
 				C1AA54D3234F92D600C82C5B /* register.c */,
 				4CD04C6C10361A30001C87D5 /* screen.c */,
 				C18E31ED2327270D00A8F600 /* scriptfile.c */,
@@ -2474,12 +2493,14 @@
 				3E452FA31DD4F15D001BF7DB /* spellfile.c */,
 				C1AA54E3234F948100C82C5B /* spellsuggest.c */,
 				C10BF7B622678FFB00A207D2 /* state.c */,
+				A9B45A1A26B9C5080010671E /* strings.c */,
 				4CD04C6F10361A30001C87D5 /* structs.h */,
 				4CD04C7110361A30001C87D5 /* syntax.c */,
+				2A5923B32E733DED007D1A69 /* tabpanel.c */,
 				4CD04C7210361A30001C87D5 /* tag.c */,
 				4CD04C7410361A30001C87D5 /* tee */,
 				4CD04C7710361A30001C87D5 /* term.c */,
-				4CD04C7810361A30001C87D5 /* term.h */,
+				A926F27327A1C01300C68AFB /* termdefs.h */,
 				3E1E23B61FB5112A00A170B5 /* terminal.c */,
 				4CD04C7910361A30001C87D5 /* termlib.c */,
 				4CD04C7A10361A30001C87D5 /* testdir */,
@@ -2488,6 +2509,7 @@
 				A9DA77742576DA6600E35EE4 /* textobject.c */,
 				C1119FA42245D9680072C208 /* textprop.c */,
 				C1A0828E2439058000F16C39 /* time.c */,
+				2A5923B52E73BE30007D1A69 /* tuple.c */,
 				A9DA7B912482C9B700ECA3F8 /* typval.c */,
 				4CD04D1410361A31001C87D5 /* ui.c */,
 				4CD04D1510361A31001C87D5 /* undo.c */,
@@ -2495,18 +2517,23 @@
 				C12D91C0228214E800501F22 /* usercmd.c */,
 				3E452FA41DD4F15D001BF7DB /* userfunc.c */,
 				C10BF7B022678FFA00A207D2 /* utf8.h */,
-				4CD04D1710361A31001C87D5 /* version.c */,
 				4CD04D1810361A31001C87D5 /* version.h */,
+				4CD04D1710361A31001C87D5 /* version.c */,
 				4CD04D2010361A31001C87D5 /* vim.h */,
+				C1C241B32971BDBC00AE4D30 /* vim9class.c */,
+				A962ED9927864C8A00D3CCF4 /* vim9cmds.c */,
 				C198001B23F385AF004D70D5 /* vim9compile.c */,
 				C198001F23F3861B004D70D5 /* vim9execute.c */,
+				A962ED9727864C8A00D3CCF4 /* vim9expr.c */,
+				2A5923B72E73BE62007D1A69 /* vim9generics.c */,
+				A962ED9827864C8A00D3CCF4 /* vim9instr.c */,
 				C198001D23F385E5004D70D5 /* vim9script.c */,
 				A9C135AA25103E7F0052BC57 /* vim9type.c */,
 				C1F2ADA2230613E600B8602B /* viminfo.c */,
+				C10BF7C92267901E00A207D2 /* vterm.h */,
+				C10BF7B222678FFB00A207D2 /* vterm.c */,
 				C10BF7B122678FFB00A207D2 /* vterm_internal.h */,
 				C10BF7C82267901E00A207D2 /* vterm_keycodes.h */,
-				C10BF7B222678FFB00A207D2 /* vterm.c */,
-				C10BF7C92267901E00A207D2 /* vterm.h */,
 				4CD04D4610361A31001C87D5 /* window.c */,
 				4CD04D4D10361A31001C87D5 /* xxd */,
 			);
@@ -2566,7 +2593,6 @@
 				4C9BEB8A10484D5400182AEE /* optwin.vim */,
 				4C9BEB8B10484D5400182AEE /* plugin */,
 				4C9BEB9710484D5400182AEE /* print */,
-				4C9BEBB910484D5400182AEE /* rgb.txt */,
 				4C9BEBBA10484D5400182AEE /* scripts.vim */,
 				4C9BEBBB10484D5400182AEE /* spell */,
 				4C9BEC6610484D5500182AEE /* synmenu.vim */,
@@ -4836,7 +4862,6 @@
 				C12D91A52282149E00501F22 /* insexpand.pro */,
 				C12D91B02282149F00501F22 /* json.pro */,
 				C12D91A42282149E00501F22 /* list.pro */,
-				C12D91BD228214A100501F22 /* os_beos.pro */,
 				C12D91B3228214A000501F22 /* sha256.pro */,
 				C12D91B5228214A000501F22 /* sign.pro */,
 				C12D91B8228214A000501F22 /* spellfile.pro */,
@@ -4860,19 +4885,14 @@
 				4CD04C2310361A30001C87D5 /* fold.pro */,
 				4CD04C2410361A30001C87D5 /* getchar.pro */,
 				4CD04C2510361A30001C87D5 /* gui.pro */,
-				4CD04C2610361A30001C87D5 /* gui_athena.pro */,
 				4CD04C2710361A30001C87D5 /* gui_beval.pro */,
 				4CD04C2810361A30001C87D5 /* gui_gtk.pro */,
 				4CD04C2910361A30001C87D5 /* gui_gtk_x11.pro */,
-				4CD04C2A10361A30001C87D5 /* gui_mac.pro */,
 				4CD04C2B10361A30001C87D5 /* gui_motif.pro */,
 				4CD04C2C10361A30001C87D5 /* gui_photon.pro */,
-				4CD04C2D10361A30001C87D5 /* gui_riscos.pro */,
-				4CD04C2E10361A30001C87D5 /* gui_w16.pro */,
 				4CD04C2F10361A30001C87D5 /* gui_w32.pro */,
 				4CD04C3010361A30001C87D5 /* gui_x11.pro */,
 				4CD04C3110361A30001C87D5 /* gui_xmdlg.pro */,
-				4CD04C3210361A30001C87D5 /* hangulin.pro */,
 				4CD04C3310361A30001C87D5 /* hardcopy.pro */,
 				4CD04C3410361A30001C87D5 /* hashtab.pro */,
 				4CD04C3510361A30001C87D5 /* if_cscope.pro */,
@@ -4900,15 +4920,11 @@
 				4CD04C4B10361A30001C87D5 /* option.pro */,
 				4CD04C4C10361A30001C87D5 /* os_amiga.pro */,
 				4CD04C4D10361A30001C87D5 /* os_mac_conv.pro */,
-				4CD04C4E10361A30001C87D5 /* os_msdos.pro */,
 				4CD04C4F10361A30001C87D5 /* os_mswin.pro */,
 				4CD04C5010361A30001C87D5 /* os_qnx.pro */,
-				4CD04C5110361A30001C87D5 /* os_riscos.pro */,
 				4CD04C5210361A30001C87D5 /* os_unix.pro */,
 				4CD04C5310361A30001C87D5 /* os_vms.pro */,
-				4CD04C5410361A30001C87D5 /* os_win16.pro */,
 				4CD04C5510361A30001C87D5 /* os_win32.pro */,
-				4CD04C5610361A30001C87D5 /* popupmnu.pro */,
 				4CD04C5710361A30001C87D5 /* pty.pro */,
 				4CD04C5810361A30001C87D5 /* quickfix.pro */,
 				4CD04C5910361A30001C87D5 /* regexp.pro */,
@@ -4923,7 +4939,6 @@
 				4CD04C6210361A30001C87D5 /* undo.pro */,
 				4CD04C6310361A30001C87D5 /* version.pro */,
 				4CD04C6410361A30001C87D5 /* window.pro */,
-				4CD04C6510361A30001C87D5 /* workshop.pro */,
 			);
 			name = proto;
 			path = src/proto;
@@ -5199,7 +5214,7 @@
 		08FB7793FE84155DC02AAC07 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1250;
+				LastUpgradeCheck = 1400;
 				TargetAttributes = {
 					C10BF7AC22678F9900A207D2 = {
 						CreatedOnToolsVersion = 11.0;
@@ -5207,7 +5222,7 @@
 				};
 			};
 			buildConfigurationList = 1DEB928908733DD80010E9CD /* Build configuration list for PBXProject "vim" */;
-			compatibilityVersion = "Xcode 3.1";
+			compatibilityVersion = "Xcode 15.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 1;
 			knownRegions = (
@@ -5282,6 +5297,7 @@
 				C198001C23F385AF004D70D5 /* vim9compile.c in Sources */,
 				C1119FA92245D9C00072C208 /* blob.c in Sources */,
 				4CD04D5910361A31001C87D5 /* pathdef.c in Sources */,
+				A962ED9A27864C8A00D3CCF4 /* vim9expr.c in Sources */,
 				4CD04D5A10361A31001C87D5 /* buffer.c in Sources */,
 				4CD04D5B10361A31001C87D5 /* charset.c in Sources */,
 				4CD04D5C10361A31001C87D5 /* diff.c in Sources */,
@@ -5298,6 +5314,7 @@
 				4CD04D6510361A31001C87D5 /* ex_eval.c in Sources */,
 				4CD04D6610361A31001C87D5 /* ex_getln.c in Sources */,
 				C1A08291243905D600F16C39 /* clipboard.c in Sources */,
+				C17B0B912939004B000BD8D8 /* logfile.c in Sources */,
 				C101D14D230E14DC0032FCED /* os_macosx.m in Sources */,
 				A9DA7B962482CA2900ECA3F8 /* textformat.c in Sources */,
 				C1AA54DE234F93F600C82C5B /* drawscreen.c in Sources */,
@@ -5314,18 +5331,23 @@
 				A9DA77752576DA6600E35EE4 /* textobject.c in Sources */,
 				C1F2AD9D2306136E00B8602B /* change.c in Sources */,
 				4CD04D8410361A31001C87D5 /* hashtab.c in Sources */,
+				A9B45A1926B9C4BF0010671E /* float.c in Sources */,
 				4CD04D8510361A31001C87D5 /* if_cscope.c in Sources */,
 				A9C135A725103DDF0052BC57 /* help.c in Sources */,
 				A9DA7B922482C9B700ECA3F8 /* typval.c in Sources */,
 				C1AA54D6234F930700C82C5B /* register.c in Sources */,
 				3ECDF48D1BDAA945009B95F1 /* crypt.c in Sources */,
+				2A5923B22E733D98007D1A69 /* linematch.c in Sources */,
+				C1C241B42971BDBC00AE4D30 /* vim9class.c in Sources */,
 				C1F2AD992306125600B8602B /* cmdhist.c in Sources */,
 				4CD04D8D10361A31001C87D5 /* if_xcmdsrv.c in Sources */,
 				4CD04D9010361A31001C87D5 /* main.c in Sources */,
+				2A5923B42E733DED007D1A69 /* tabpanel.c in Sources */,
 				4CD04DA210361A31001C87D5 /* mark.c in Sources */,
 				4CD04DA310361A31001C87D5 /* mbyte.c in Sources */,
 				C1AA54E0234F942800C82C5B /* optionstr.c in Sources */,
 				C1AA54E2234F945A00C82C5B /* popupmenu.c in Sources */,
+				2A5923B62E73BE30007D1A69 /* tuple.c in Sources */,
 				3EB3C11E1DD5007F00E46356 /* json.c in Sources */,
 				A9C135A525103D840052BC57 /* match.c in Sources */,
 				3EB3C11F1DD5008300E46356 /* userfunc.c in Sources */,
@@ -5336,6 +5358,7 @@
 				4CD04DA610361A31001C87D5 /* menu.c in Sources */,
 				C1AA54DA234F939A00C82C5B /* mouse.c in Sources */,
 				4CD04DA710361A31001C87D5 /* message.c in Sources */,
+				A95B22D326C71B3100C9B2F5 /* alloc.c in Sources */,
 				4CD04DA810361A31001C87D5 /* misc1.c in Sources */,
 				4CD04DA910361A31001C87D5 /* misc2.c in Sources */,
 				4CD04DAA10361A31001C87D5 /* move.c in Sources */,
@@ -5346,6 +5369,7 @@
 				C1F2AD95230611F700B8602B /* popupwin.c in Sources */,
 				4CD04DAD10361A31001C87D5 /* normal.c in Sources */,
 				C12D91C1228214E800501F22 /* usercmd.c in Sources */,
+				A962ED9B27864C8A00D3CCF4 /* vim9instr.c in Sources */,
 				3E1E23B91FB5113B00A170B5 /* pty.c in Sources */,
 				4CD04DAE10361A31001C87D5 /* ops.c in Sources */,
 				4CD04DAF10361A31001C87D5 /* option.c in Sources */,
@@ -5360,6 +5384,7 @@
 				4CD04DC310361A31001C87D5 /* screen.c in Sources */,
 				3EB3C11C1DD5006400E46356 /* spellfile.c in Sources */,
 				C1F2ADA52306141A00B8602B /* session.c in Sources */,
+				A9B45A1B26B9C5080010671E /* strings.c in Sources */,
 				4CD04DC410361A31001C87D5 /* search.c in Sources */,
 				C1119FAD2245DA170072C208 /* sign.c in Sources */,
 				4CD04DC510361A31001C87D5 /* spell.c in Sources */,
@@ -5376,12 +5401,16 @@
 				C12D91A3228213B000501F22 /* debugger.c in Sources */,
 				C1A0828F2439058100F16C39 /* time.c in Sources */,
 				3EB3C11D1DD5007700E46356 /* evalfunc.c in Sources */,
+				2A5923BC2E73C08C007D1A69 /* gc.c in Sources */,
+				2A5923B02E733D56007D1A69 /* fuzzy.c in Sources */,
 				A9DA7B942482C9E100ECA3F8 /* clientserver.c in Sources */,
 				C18E31F4232728D000A8F600 /* evalbuffer.c in Sources */,
 				C1F2AD9F2306139200B8602B /* profiler.c in Sources */,
 				C1F2ADA3230613E900B8602B /* viminfo.c in Sources */,
 				4CD04DD110361A31001C87D5 /* ui.c in Sources */,
+				A962ED9C27864C8A00D3CCF4 /* vim9cmds.c in Sources */,
 				4CD04DD210361A31001C87D5 /* undo.c in Sources */,
+				2A5923B82E73BE62007D1A69 /* vim9generics.c in Sources */,
 				4CD04DD410361A31001C87D5 /* version.c in Sources */,
 				4CD04DDD10361A31001C87D5 /* window.c in Sources */,
 				3E1E23B81FB5113800A170B5 /* terminal.c in Sources */,
@@ -5389,7 +5418,6 @@
 				FCEA259912357FDB00430E38 /* blowfish.c in Sources */,
 				FCEA25A21235809000430E38 /* sha256.c in Sources */,
 				C18E31EE2327271B00A8F600 /* scriptfile.c in Sources */,
-				C9DF38441489D5CD001ADB39 /* if_ruby.c in Sources */,
 				C198002023F3861C004D70D5 /* vim9execute.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -5436,6 +5464,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_IDENTITY = "-";
 				EXCLUDED_SOURCE_FILE_NAMES = "";
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphoneos*]" = (
 					if_python.c,
@@ -5445,9 +5474,8 @@
 				);
 				"GCC_PREPROCESSOR_DEFINITIONS[sdk=macosx*]" = (
 					"$(inherited)",
-					FEAT_RUBY,
-					DYNAMIC_RUBY,
-					"DYNAMIC_RUBY_DLL=\"\\\"/System/Library/Frameworks/Ruby.framework/Ruby\\\"\"",
+					HAVE_TIMER_CREATE,
+					HAVE_CLOCK_GETTIME,
 					MACOS_X_DARWIN,
 				);
 				INSTALL_PATH = /usr/bin;
@@ -5534,6 +5562,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_IDENTITY = "-";
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_PREPROCESSOR_DEFINITIONS = HAVE_CONFIG_H;
 				INSTALL_PATH = /usr/bin;
@@ -5583,7 +5612,13 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_CFLAGS = "-DINLINE=\"\"";
+				OTHER_CFLAGS = (
+					"-DINLINE=\"\"",
+					"-DSNPRINTF=vim_snprintf",
+					"-DVSNPRINTF=vim_vsnprintf",
+					"-DWCWIDTH_FUNCTION=utf_uint2cells",
+					"-DIS_COMBINING_FUNCTION=utf_iscomposing_uint",
+				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};

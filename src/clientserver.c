@@ -15,6 +15,11 @@
 
 #if defined(FEAT_CLIENTSERVER) || defined(PROTO)
 
+#ifdef FEAT_SOCKETSERVER
+# include <sys/socket.h>
+# include "sys/un.h"
+#endif
+
 static void cmdsrv_main(int *argc, char **argv, char_u *serverName_arg, char_u **serverStr);
 static char_u *serverMakeName(char_u *arg, char *cmd);
 
@@ -34,7 +39,7 @@ server_to_input_buf(char_u *str)
     //  The last but one parameter of replace_termcodes() is TRUE so that the
     //  <lt> sequence is recognised - needed for a real backslash.
     p_cpo = (char_u *)"Bk";
-    str = replace_termcodes((char_u *)str, &ptr, REPTERM_DO_LT, NULL);
+    str = replace_termcodes(str, &ptr, 0, REPTERM_DO_LT, NULL);
     p_cpo = cpo_save;
 
     if (*ptr != NUL)	// trailing CTRL-V results in nothing
@@ -55,7 +60,7 @@ server_to_input_buf(char_u *str)
 	// buffer.
 	typebuf_was_filled = TRUE;
     }
-    vim_free((char_u *)ptr);
+    vim_free(ptr);
 }
 
 /*
@@ -69,6 +74,10 @@ eval_client_expr_to_string(char_u *expr)
     int		save_ro = redir_off;
     funccal_entry_T funccal_entry;
     int		did_save_funccal = FALSE;
+
+#if defined(FEAT_EVAL)
+    ch_log(NULL, "eval_client_expr_to_string(\"%s\")", expr);
+#endif
 
     // Evaluate the expression at the toplevel, don't use variables local to
     // the calling function. Except when in debug mode.
@@ -86,7 +95,7 @@ eval_client_expr_to_string(char_u *expr)
     // to be typed.  Do generate errors so that try/catch works.
     ++emsg_silent;
 
-    res = eval_to_string(expr, TRUE);
+    res = eval_to_string(expr, TRUE, FALSE);
 
     debug_break_level = save_dbl;
     redir_off = save_ro;
@@ -119,7 +128,7 @@ sendToLocalVim(char_u *cmd, int asExpr, char_u **result)
 	{
 	    if (ret == NULL)
 	    {
-		char	*err = _(e_invexprmsg);
+		char	*err = _(e_invalid_expression_received);
 		size_t	len = STRLEN(cmd) + STRLEN(err) + 5;
 		char_u	*msg;
 
@@ -153,22 +162,22 @@ serverConvert(
     char_u	*res = data;
 
     *tofree = NULL;
-    if (client_enc != NULL && p_enc != NULL)
-    {
-	vimconv_T	vimconv;
+    if (client_enc == NULL || p_enc == NULL)
+	return res;
 
-	vimconv.vc_type = CONV_NONE;
-	if (convert_setup(&vimconv, client_enc, p_enc) != FAIL
-					      && vimconv.vc_type != CONV_NONE)
-	{
-	    res = string_convert(&vimconv, data, NULL);
-	    if (res == NULL)
-		res = data;
-	    else
-		*tofree = res;
-	}
-	convert_setup(&vimconv, NULL, NULL);
+    vimconv_T	vimconv;
+
+    vimconv.vc_type = CONV_NONE;
+    if (convert_setup(&vimconv, client_enc, p_enc) != FAIL
+	    && vimconv.vc_type != CONV_NONE)
+    {
+	res = string_convert(&vimconv, data, NULL);
+	if (res == NULL)
+	    res = data;
+	else
+	    *tofree = res;
     }
+    convert_setup(&vimconv, NULL, NULL);
     return res;
 }
 #endif
@@ -187,47 +196,66 @@ static char_u *build_drop_cmd(int filec, char **filev, int tabs, int sendReply);
     void
 exec_on_server(mparm_T *parmp)
 {
-    if (parmp->serverName_arg == NULL || *parmp->serverName_arg != NUL)
+    int made_name = FALSE;
+
+    if (parmp->serverName_arg != NULL && *parmp->serverName_arg == NUL)
+	return;
+
+# ifdef MSWIN
+    // Initialise the client/server messaging infrastructure.
+    serverInitMessaging();
+# endif
+
+#ifdef FEAT_SOCKETSERVER
+    // If servername is specified and we are using sockets, always init the
+    // sockt server. We may need to receive replies back to us. If --serverlist
+    // is passed, the socket server will be uninitialized before listing
+    // sockets then initialized after. This is so we don't add our own socket
+    // in the list. This does not happen in serverlist().
+    if ((parmp->serverArg || parmp->serverName_arg != NULL) &&
+	    clientserver_method == CLIENTSERVER_METHOD_SOCKET)
     {
-# ifdef MSWIN
-	// Initialise the client/server messaging infrastructure.
-	serverInitMessaging();
-# endif
-
-	/*
-	 * When a command server argument was found, execute it.  This may
-	 * exit Vim when it was successful.  Otherwise it's executed further
-	 * on.  Remember the encoding used here in "serverStrEnc".
-	 */
-	if (parmp->serverArg)
-	{
-	    cmdsrv_main(&parmp->argc, parmp->argv,
-				    parmp->serverName_arg, &parmp->serverStr);
-	    parmp->serverStrEnc = vim_strsave(p_enc);
-	}
-
-	// If we're still running, get the name to register ourselves.
-	// On Win32 can register right now, for X11 need to setup the
-	// clipboard first, it's further down.
 	parmp->servername = serverMakeName(parmp->serverName_arg,
-							      parmp->argv[0]);
-# ifdef MSWIN
-	if (parmp->servername != NULL)
-	{
-	    serverSetName(parmp->servername);
-	    vim_free(parmp->servername);
-	}
-# endif
+		parmp->argv[0]);
+	if (socket_server_init(parmp->servername) == OK)
+	    TIME_MSG("initialize socket server");
+	made_name = TRUE;
     }
-}
+#endif
 
+    /*
+     * When a command server argument was found, execute it.  This may
+     * exit Vim when it was successful.  Otherwise it's executed further
+     * on.  Remember the encoding used here in "serverStrEnc".
+     */
+    if (parmp->serverArg)
+    {
+	cmdsrv_main(&parmp->argc, parmp->argv,
+		parmp->serverName_arg, &parmp->serverStr);
+	parmp->serverStrEnc = vim_strsave(p_enc);
+    }
+
+    // If we're still running, get the name to register ourselves.
+    // On Win32 can register right now, for X11 need to setup the
+    // clipboard first, it's further down.
+    if (!made_name && parmp->servername == NULL)
+	parmp->servername = serverMakeName(parmp->serverName_arg,
+		parmp->argv[0]);
+# ifdef MSWIN
+    if (parmp->servername != NULL)
+    {
+	serverSetName(parmp->servername);
+	vim_free(parmp->servername);
+    }
+# endif
+}
 /*
  * Prepare for running as a Vim server.
  */
     void
 prepare_server(mparm_T *parmp)
 {
-# if defined(FEAT_X11)
+# if defined(FEAT_X11) || defined(FEAT_SOCKETSERVER)
     /*
      * Register for remote command execution with :serversend and --remote
      * unless there was a -X or a --servername '' on the command line.
@@ -235,7 +263,13 @@ prepare_server(mparm_T *parmp)
      * or when compiling with autoservername.
      * When running as root --servername is also required.
      */
-    if (X_DISPLAY != NULL && parmp->servername != NULL && (
+
+    if (
+#  ifdef FEAT_X11
+	    X_DISPLAY != NULL &&
+#  endif
+
+	    parmp->servername != NULL && (
 #  if defined(FEAT_AUTOSERVERNAME) || defined(FEAT_GUI)
 		(
 #   if defined(FEAT_AUTOSERVERNAME)
@@ -250,12 +284,26 @@ prepare_server(mparm_T *parmp)
 #  endif
 		parmp->serverName_arg != NULL))
     {
-	(void)serverRegisterName(X_DISPLAY, parmp->servername);
+#  ifdef FEAT_SOCKETSERVER
+	if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	{
+	    if (socket_server_init(parmp->servername) == OK)
+		TIME_MSG("initialize socket server");
+	}
+#  endif
+#  ifdef FEAT_X11
+	if (clientserver_method == CLIENTSERVER_METHOD_X11)
+	{
+	    (void)serverRegisterName(X_DISPLAY, parmp->servername);
+	    TIME_MSG("register x11 server name");
+	}
+#  endif
 	vim_free(parmp->servername);
-	TIME_MSG("register server name");
     }
+#ifdef FEAT_X11
     else
 	serverDelayedStartName = parmp->servername;
+#endif
 # endif
 
     /*
@@ -282,7 +330,7 @@ cmdsrv_main(
     char_u	*res;
     int		i;
     char_u	*sname;
-    int		ret;
+    int		ret = -1;
     int		didone = FALSE;
     int		exiterr = 0;
     char	**newArgV = argv + 1;
@@ -295,9 +343,12 @@ cmdsrv_main(
 #define ARGTYPE_SEND		3
     int		silent = FALSE;
     int		tabs = FALSE;
-# ifndef FEAT_X11
+#ifdef FEAT_SOCKETSERVER
+    char_u	*receiver;
+#endif
+# ifdef MSWIN
     HWND	srv;
-# else
+# elif defined(FEAT_X11)
     Window	srv;
 
     setup_term_clip();
@@ -380,16 +431,27 @@ cmdsrv_main(
 		}
 		Argc = i;
 	    }
-# ifdef FEAT_X11
-	    if (xterm_dpy == NULL)
+
+#ifdef FEAT_SOCKETSERVER
+	    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+		ret = socket_server_send(
+			sname, *serverStr, NULL, &receiver,
+			0, -1, silent);
+#endif
+#ifdef FEAT_X11
+	    if (clientserver_method == CLIENTSERVER_METHOD_X11)
 	    {
-		mch_errmsg(_("No display"));
-		ret = -1;
+		if (xterm_dpy == NULL)
+		{
+		    mch_errmsg(_("No display"));
+		    ret = -1;
+		}
+		else
+		    ret = serverSendToVim(xterm_dpy, sname, *serverStr,
+			    NULL, &srv, 0, 0, 0, silent);
 	    }
-	    else
-		ret = serverSendToVim(xterm_dpy, sname, *serverStr,
-						  NULL, &srv, 0, 0, 0, silent);
-# else
+#endif
+#ifdef MSWIN
 	    // Win32 always works?
 	    ret = serverSendToVim(sname, *serverStr, NULL, &srv, 0, 0, silent);
 # endif
@@ -420,12 +482,10 @@ cmdsrv_main(
 	     * For --remote-wait: Wait until the server did edit each
 	     * file.  Also detect that the server no longer runs.
 	     */
-	    if (ret >= 0 && argtype == ARGTYPE_EDIT_WAIT)
+	    if (argtype == ARGTYPE_EDIT_WAIT)
 	    {
 		int	numFiles = *argc - i - 1;
-		int	j;
 		char_u  *done = alloc(numFiles);
-		char_u  *p;
 # ifdef FEAT_GUI_MSWIN
 		NOTIFYICONDATA ni;
 		int	count = 0;
@@ -450,15 +510,28 @@ cmdsrv_main(
 		vim_memset(done, 0, numFiles);
 		while (memchr(done, 0, numFiles) != NULL)
 		{
+		    char_u  *p = NULL;
+		    int	    j;
 # ifdef MSWIN
 		    p = serverGetReply(srv, NULL, TRUE, TRUE, 0);
 		    if (p == NULL)
 			break;
 # else
-		    if (serverReadReply(xterm_dpy, srv, &p, TRUE, -1) < 0)
+#  ifdef FEAT_SOCKETSERVER
+		    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET
+			    && socket_server_read_reply(receiver, &p, -1) == FAIL)
+			    break;
+#  endif
+#  ifdef FEAT_X11
+		    if (clientserver_method == CLIENTSERVER_METHOD_X11
+			    && serverReadReply(xterm_dpy, srv, &p, TRUE, -1) < 0)
+			    break;
+#   endif
+		    if (p == NULL)
 			break;
 # endif
 		    j = atoi((char *)p);
+		    vim_free(p);
 		    if (j >= 0 && j < numFiles)
 		    {
 # ifdef FEAT_GUI_MSWIN
@@ -485,12 +558,34 @@ cmdsrv_main(
 	    if (serverSendToVim(sname, (char_u *)argv[i + 1],
 						  &res, NULL, 1, 0, FALSE) < 0)
 # else
-	    if (xterm_dpy == NULL)
-		mch_errmsg(_("No display: Send expression failed.\n"));
-	    else if (serverSendToVim(xterm_dpy, sname, (char_u *)argv[i + 1],
-					       &res, NULL, 1, 0, 1, FALSE) < 0)
+#  ifdef FEAT_SOCKETSERVER
+	    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	    {
+		if (!socket_server_valid())
+		    mch_errmsg(_("Socket server not online:"
+				"Send expression failed"));
+		else if (socket_server_send(sname, (char_u *)argv[i + 1],
+			    &res, NULL, 1, 0, FALSE) < 0)
+		    goto expr_fail;
+	    }
+#  endif
+#  ifdef FEAT_X11
+	    if (clientserver_method == CLIENTSERVER_METHOD_X11)
+	    {
+		if (xterm_dpy == NULL)
+		    mch_errmsg(_("No display: Send expression failed.\n"));
+		else if (serverSendToVim(xterm_dpy, sname,
+			    (char_u *)argv[i + 1], &res,
+			    NULL, 1, 0, 1, FALSE) < 0)
+		    goto expr_fail;
+	    }
+#  endif
+	    if (FALSE)
 # endif
 	    {
+# if !defined(MSWIN)
+expr_fail:
+# endif
 		if (res != NULL && *res != NUL)
 		{
 		    // Output error from remote
@@ -506,8 +601,25 @@ cmdsrv_main(
 	    // Win32 always works?
 	    res = serverGetVimNames();
 # else
-	    if (xterm_dpy != NULL)
+#  ifdef FEAT_SOCKETSERVER
+	    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	    {
+		int was_init = socket_server_valid();
+
+		// Don't want to add ourselves to the list. So shutdown the
+		// server before listing then startup back again.
+		socket_server_uninit();
+		res = socket_server_list_sockets();
+
+		if (was_init)
+		    socket_server_init(NULL);
+	    }
+#  endif
+#  ifdef FEAT_X11
+	    if (clientserver_method == CLIENTSERVER_METHOD_X11 &&
+		    xterm_dpy != NULL)
 		res = serverGetVimNames(xterm_dpy);
+#  endif
 # endif
 	    if (did_emsg)
 		mch_errmsg("\n");
@@ -536,6 +648,9 @@ cmdsrv_main(
 
     if (didone)
     {
+#ifdef FEAT_SOCKETSERVER
+	socket_server_uninit();
+#endif
 	display_errors();	// display any collected messages
 	exit(exiterr);	// Mission accomplished - get out
     }
@@ -561,6 +676,10 @@ build_drop_cmd(
     char_u	*p;
     char_u	*cdp;
     char_u	*cwd;
+    // reset wildignore temporarily
+    const char *wig[] =
+    { "<CR><C-\\><C-N>:let g:_wig=&wig|set wig=",
+      "<C-\\><C-N>:let &wig=g:_wig|unlet g:_wig<CR>"};
 
     if (filec > 0 && filev[0][0] == '+')
     {
@@ -594,10 +713,12 @@ build_drop_cmd(
     ga_init2(&ga, 1, 100);
     ga_concat(&ga, (char_u *)"<C-\\><C-N>:cd ");
     ga_concat(&ga, cdp);
+    // reset wildignorecase temporarily
+    ga_concat(&ga, (char_u *)wig[0]);
 
     // Call inputsave() so that a prompt for an encryption key works.
     ga_concat(&ga, (char_u *)
-		       "<CR>:if exists('*inputsave')|call inputsave()|endif|");
+	    "<CR><C-\\><C-N>:if exists('*inputsave')|call inputsave()|endif|");
     if (tabs)
 	ga_concat(&ga, (char_u *)"tab ");
     ga_concat(&ga, (char_u *)"drop");
@@ -641,17 +762,25 @@ build_drop_cmd(
     //    endif
     //  endif
     ga_concat(&ga, (char_u *)":if !exists('+acd')||!&acd|if haslocaldir()|");
+#ifdef MSWIN
+    // in case :set shellslash is set, need to normalize the directory separators
+    // '/' is not valid in a filename so replacing '/' by '\\' should be safe
+    ga_concat(&ga, (char_u *)"cd -|lcd -|elseif getcwd()->tr('/','\\') ==# '");
+#else
     ga_concat(&ga, (char_u *)"cd -|lcd -|elseif getcwd() ==# '");
+#endif
     ga_concat(&ga, cdp);
     ga_concat(&ga, (char_u *)"'|cd -|endif|endif<CR>");
     vim_free(cdp);
+    // reset wildignorecase
+    ga_concat(&ga, (char_u *)wig[1]);
 
     if (sendReply)
 	ga_concat(&ga, (char_u *)":call SetupRemoteReplies()<CR>");
     ga_concat(&ga, (char_u *)":");
     if (inicmd != NULL)
     {
-	// Can't use <CR> after "inicmd", because an "startinsert" would cause
+	// Can't use <CR> after "inicmd", because a "startinsert" would cause
 	// the following commands to be inserted as text.  Use a "|",
 	// hopefully "inicmd" does allow this...
 	ga_concat(&ga, inicmd);
@@ -675,7 +804,24 @@ serverMakeName(char_u *arg, char *cmd)
     char_u *p;
 
     if (arg != NULL && *arg != NUL)
+    {
+#ifdef FEAT_SOCKETSERVER
+	// If we are using a socket server, we want to preserve the original
+	// name if it is a path, else uppercase it if its just a generic name.
+	if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	{
+	    if (arg[0] == '/' || STRNCMP(arg, "./", 2) == 0 ||
+		    STRNCMP(arg, "../", 3) == 0)
+		p = vim_strsave(arg);
+	    else
+		p = vim_strsave_up(arg);
+	}
+	else
+	    p = vim_strsave_up(arg);
+#else
 	p = vim_strsave_up(arg);
+#endif
+    }
     else
     {
 	p = vim_strsave_up(gettail((char_u *)cmd));
@@ -709,7 +855,7 @@ check_connection(void)
     make_connection();
     if (X_DISPLAY == NULL)
     {
-	emsg(_("E240: No connection to the X server"));
+	emsg(_(e_no_connection_to_x_server));
 	return FAIL;
     }
     return OK;
@@ -728,7 +874,12 @@ remote_common(typval_T *argvars, typval_T *rettv, int expr)
 # ifdef MSWIN
     HWND	w;
 # else
+#ifdef FEAT_X11
     Window	w;
+#endif
+#ifdef FEAT_SOCKETSERVER
+    char_u	*client = NULL;
+#endif
 # endif
 
     if (check_restricted() || check_secure())
@@ -749,17 +900,36 @@ remote_common(typval_T *argvars, typval_T *rettv, int expr)
 # ifdef MSWIN
     if (serverSendToVim(server_name, keys, &r, &w, expr, timeout, TRUE) < 0)
 # else
-    if (serverSendToVim(X_DISPLAY, server_name, keys, &r, &w, expr, timeout,
-								  0, TRUE) < 0)
+#ifdef FEAT_SOCKETSERVER
+    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	if (socket_server_send(server_name, keys, &r, &client, expr,
+		    timeout * 1000, TRUE) < 0)
+	    goto fail;
+#endif
+#ifdef FEAT_X11
+    if (clientserver_method == CLIENTSERVER_METHOD_X11)
+	if (serverSendToVim(X_DISPLAY, server_name, keys, &r, &w, expr, timeout,
+		    0, TRUE) < 0)
+	    goto fail;
+#endif
 # endif
+#if !defined(MSWIN)
+    if (FALSE)
     {
+fail:
+#else
+    {
+#endif
 	if (r != NULL)
 	{
 	    emsg((char *)r);	// sending worked but evaluation failed
 	    vim_free(r);
+#ifdef FEAT_SOCKETSERVER
+	    vim_free(client);
+#endif
 	}
 	else
-	    semsg(_("E241: Unable to send to %s"), server_name);
+	    semsg(_(e_unable_to_send_to_str), server_name);
 	return;
     }
 
@@ -768,19 +938,40 @@ remote_common(typval_T *argvars, typval_T *rettv, int expr)
     if (argvars[2].v_type != VAR_UNKNOWN)
     {
 	dictitem_T	v;
+#if defined(FEAT_SOCKETSERVER)
+	struct sockaddr_un addr;
+	char_u		str[sizeof(addr.sun_path)];
+#else
 	char_u		str[30];
+#endif
 	char_u		*idvar;
 
 	idvar = tv_get_string_chk(&argvars[2]);
 	if (idvar != NULL && *idvar != NUL)
 	{
+	    str[0] = NUL;
+#ifdef MSWIN
 	    sprintf((char *)str, PRINTF_HEX_LONG_U, (long_u)w);
+#else
+#ifdef FEAT_X11
+	    if (clientserver_method == CLIENTSERVER_METHOD_X11)
+		sprintf((char *)str, PRINTF_HEX_LONG_U, (long_u)w);
+#endif
+#ifdef FEAT_SOCKETSERVER
+	    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+		vim_snprintf((char *)str, sizeof(addr.sun_path),
+			"%s", client);
+#endif
+#endif
 	    v.di_tv.v_type = VAR_STRING;
 	    v.di_tv.vval.v_string = vim_strsave(str);
 	    set_var(idvar, &v.di_tv, FALSE);
 	    vim_free(v.di_tv.vval.v_string);
 	}
     }
+#ifdef FEAT_SOCKETSERVER
+    vim_free(client);
+#endif
 }
 #endif
 
@@ -793,7 +984,16 @@ f_remote_expr(typval_T *argvars UNUSED, typval_T *rettv)
 {
     rettv->v_type = VAR_STRING;
     rettv->vval.v_string = NULL;
+
 #ifdef FEAT_CLIENTSERVER
+    if (in_vim9script()
+	    && (check_for_string_arg(argvars, 0) == FAIL
+		|| check_for_string_arg(argvars, 1) == FAIL
+		|| check_for_opt_string_arg(argvars, 2) == FAIL
+		|| (argvars[2].v_type != VAR_UNKNOWN
+		    && check_for_opt_number_arg(argvars, 3) == FAIL)))
+	return;
+
     remote_common(argvars, rettv, TRUE);
 #endif
 }
@@ -805,6 +1005,9 @@ f_remote_expr(typval_T *argvars UNUSED, typval_T *rettv)
 f_remote_foreground(typval_T *argvars UNUSED, typval_T *rettv UNUSED)
 {
 #ifdef FEAT_CLIENTSERVER
+    if (in_vim9script() && check_for_string_arg(argvars, 0) == FAIL)
+	return;
+
 # ifdef MSWIN
     // On Win32 it's done in this application.
     {
@@ -837,17 +1040,18 @@ f_remote_peek(typval_T *argvars UNUSED, typval_T *rettv)
 # endif
     char_u	*serverid;
 
+    rettv->vval.v_number = -1;
     if (check_restricted() || check_secure())
-    {
-	rettv->vval.v_number = -1;
 	return;
-    }
+
+    if (in_vim9script()
+	    && (check_for_string_arg(argvars, 0) == FAIL
+		|| check_for_opt_string_arg(argvars, 1) == FAIL))
+	return;
+
     serverid = tv_get_string_chk(&argvars[0]);
     if (serverid == NULL)
-    {
-	rettv->vval.v_number = -1;
 	return;		// type error; errmsg already given
-    }
 # ifdef MSWIN
     sscanf((const char *)serverid, SCANF_HEX_LONG_U, &n);
     if (n == 0)
@@ -858,11 +1062,20 @@ f_remote_peek(typval_T *argvars UNUSED, typval_T *rettv)
 	rettv->vval.v_number = (s != NULL);
     }
 # else
-    if (check_connection() == FAIL)
-	return;
+#  ifdef FEAT_SOCKETSERVER
+    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	rettv->vval.v_number = socket_server_peek_reply(serverid, &s);
+#  endif
+#  ifdef FEAT_X11
+    if (clientserver_method == CLIENTSERVER_METHOD_X11)
+    {
+	if (check_connection() == FAIL)
+	    return;
 
-    rettv->vval.v_number = serverPeekReply(X_DISPLAY,
-						serverStrToWin(serverid), &s);
+	rettv->vval.v_number = serverPeekReply(X_DISPLAY,
+		serverStrToWin(serverid), &s);
+    }
+#  endif
 # endif
 
     if (argvars[1].v_type != VAR_UNKNOWN && rettv->vval.v_number > 0)
@@ -887,8 +1100,14 @@ f_remote_read(typval_T *argvars UNUSED, typval_T *rettv)
     char_u	*r = NULL;
 
 #ifdef FEAT_CLIENTSERVER
-    char_u	*serverid = tv_get_string_chk(&argvars[0]);
+    char_u	*serverid;
 
+    if (in_vim9script()
+	    && (check_for_string_arg(argvars, 0) == FAIL
+		|| check_for_opt_number_arg(argvars, 1) == FAIL))
+	return;
+
+    serverid = tv_get_string_chk(&argvars[0]);
     if (serverid != NULL && !check_restricted() && !check_secure())
     {
 	int timeout = 0;
@@ -905,12 +1124,21 @@ f_remote_read(typval_T *argvars UNUSED, typval_T *rettv)
 	if (n != 0)
 	    r = serverGetReply((HWND)n, FALSE, TRUE, TRUE, timeout);
 	if (r == NULL)
+	    emsg(_(e_unable_to_read_server_reply));
 # else
-	if (check_connection() == FAIL
+#  ifdef FEAT_SOCKETSERVER
+	if (clientserver_method == CLIENTSERVER_METHOD_SOCKET &&
+		socket_server_read_reply(serverid, &r, timeout * 1000) == FAIL)
+	    emsg(_(e_unable_to_read_server_reply));
+#  endif
+#  ifdef FEAT_X11
+	if (clientserver_method == CLIENTSERVER_METHOD_X11 &&
+		(check_connection() == FAIL
 		|| serverReadReply(X_DISPLAY, serverStrToWin(serverid),
-						       &r, FALSE, timeout) < 0)
+						       &r, FALSE, timeout) < 0))
+	    emsg(_(e_unable_to_read_server_reply));
+#  endif
 # endif
-	    emsg(_("E277: Unable to read a server reply"));
     }
 #endif
     rettv->v_type = VAR_STRING;
@@ -925,7 +1153,14 @@ f_remote_send(typval_T *argvars UNUSED, typval_T *rettv)
 {
     rettv->v_type = VAR_STRING;
     rettv->vval.v_string = NULL;
+
 #ifdef FEAT_CLIENTSERVER
+    if (in_vim9script()
+	    && (check_for_string_arg(argvars, 0) == FAIL
+		|| check_for_string_arg(argvars, 1) == FAIL
+		|| check_for_opt_string_arg(argvars, 2) == FAIL))
+	return;
+
     remote_common(argvars, rettv, FALSE);
 #endif
 }
@@ -937,23 +1172,32 @@ f_remote_send(typval_T *argvars UNUSED, typval_T *rettv)
 f_remote_startserver(typval_T *argvars UNUSED, typval_T *rettv UNUSED)
 {
 #ifdef FEAT_CLIENTSERVER
-    char_u	*server = tv_get_string_chk(&argvars[0]);
+    if (check_for_nonempty_string_arg(argvars, 0) == FAIL)
+	return;
 
-    if (server == NULL)
-	return;		// type error; errmsg already given
     if (serverName != NULL)
-	emsg(_("E941: already started a server"));
-    else
     {
-# ifdef FEAT_X11
-	if (check_connection() == OK)
-	    serverRegisterName(X_DISPLAY, server);
-# else
-	serverSetName(server);
-# endif
+	emsg(_(e_already_started_server));
+	return;
     }
+
+    char_u *server = tv_get_string_chk(&argvars[0]);
+# ifdef MSWIN
+    serverSetName(server);
+# else
+# ifdef FEAT_SOCKETSERVER
+    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	socket_server_init(server);
+# endif
+# ifdef FEAT_X11
+    if (clientserver_method == CLIENTSERVER_METHOD_X11 &&
+	    check_connection() == OK)
+	serverRegisterName(X_DISPLAY, server);
+# endif
+# endif
+
 #else
-    emsg(_("E942: +clientserver feature not available"));
+    emsg(_(e_clientserver_feature_not_available));
 #endif
 }
 
@@ -962,22 +1206,48 @@ f_server2client(typval_T *argvars UNUSED, typval_T *rettv)
 {
 #ifdef FEAT_CLIENTSERVER
     char_u	buf[NUMBUFLEN];
-    char_u	*server = tv_get_string_chk(&argvars[0]);
-    char_u	*reply = tv_get_string_buf_chk(&argvars[1], buf);
+    char_u	*server;
+    char_u	*reply;
 
     rettv->vval.v_number = -1;
-    if (server == NULL || reply == NULL)
-	return;
     if (check_restricted() || check_secure())
 	return;
-# ifdef FEAT_X11
-    if (check_connection() == FAIL)
-	return;
-# endif
 
+    if (in_vim9script()
+	    && (check_for_string_arg(argvars, 0) == FAIL
+		|| check_for_string_arg(argvars, 1) == FAIL))
+	return;
+
+    server = tv_get_string_chk(&argvars[0]);
+    reply = tv_get_string_buf_chk(&argvars[1], buf);
+    if (server == NULL || reply == NULL)
+	return;
+
+#ifdef FEAT_SOCKETSERVER
+    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET &&
+	    socket_server_send_reply(server, reply) == FAIL)
+	goto fail;
+#endif
+
+#ifdef FEAT_X11
+    if (clientserver_method == CLIENTSERVER_METHOD_X11 &&
+	    check_connection() == FAIL)
+	return;
+
+    if (clientserver_method == CLIENTSERVER_METHOD_X11 &&
+	    serverSendReply(server, reply) < 0)
+#endif
+#ifdef MSWIN
     if (serverSendReply(server, reply) < 0)
+#endif
+#if defined(FEAT_SOCKETSERVER) && !defined(FEAT_X11) && !defined(MSWIN)
+    if (FALSE)
+#endif
     {
-	emsg(_("E258: Unable to send to client"));
+#ifdef FEAT_SOCKETSERVER
+fail:
+#endif
+	emsg(_(e_unable_to_send_to_client));
 	return;
     }
     rettv->vval.v_number = 0;
@@ -995,9 +1265,18 @@ f_serverlist(typval_T *argvars UNUSED, typval_T *rettv)
 # ifdef MSWIN
     r = serverGetVimNames();
 # else
+#  ifdef FEAT_SOCKETSERVER
+    if (clientserver_method == CLIENTSERVER_METHOD_SOCKET)
+	r = socket_server_list_sockets();
+#  endif
+#  ifdef FEAT_X11
+    if (clientserver_method == CLIENTSERVER_METHOD_X11)
+    {
     make_connection();
     if (X_DISPLAY != NULL)
 	r = serverGetVimNames(X_DISPLAY);
+    }
+#  endif
 # endif
 #endif
     rettv->v_type = VAR_STRING;
