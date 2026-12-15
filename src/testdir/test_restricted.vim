@@ -1,7 +1,5 @@
 " Test for "rvim" or "vim -Z"
 
-source shared.vim
-
 "if has('win32') && has('gui')
 "  " Win32 GUI shows a dialog instead of displaying the error in the last line.
 "  finish
@@ -101,12 +99,19 @@ func Test_restricted_mode()
     call writefile(v:errors, 'Xresult')
     qa!
   END
-  call writefile(lines, 'Xrestricted')
+  call writefile(lines, 'Xrestricted', 'D')
   if RunVim([], [], '-Z --clean -S Xrestricted')
     call assert_equal([], readfile('Xresult'))
   endif
+  call delete('Xresult')
+  if has('unix') && RunVimPiped([], [], '--clean -S Xrestricted', 'SHELL=/bin/false ')
+    call assert_equal([], readfile('Xresult'))
+  endif
+  call delete('Xresult')
+  if has('unix') && RunVimPiped([], [], '--clean -S Xrestricted', 'SHELL=/sbin/nologin')
+    call assert_equal([], readfile('Xresult'))
+  endif
 
-  call delete('Xrestricted')
   call delete('Xresult')
 endfunc
 

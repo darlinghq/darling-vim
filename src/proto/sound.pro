@@ -1,5 +1,7 @@
 /* sound.c */
 int has_any_sound_callback(void);
+void call_sound_callback(soundcb_T *soundcb, long snd_id, int result);
+void delete_sound_callback(soundcb_T *soundcb);
 int has_sound_callback_in_queue(void);
 void invoke_sound_callback(void);
 void f_sound_playevent(typval_T *argvars, typval_T *rettv);

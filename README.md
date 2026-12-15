@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/vim/tree/vim-97.40.2
+https://github.com/apple-oss-distributions/vim/tree/vim-167
 
 ## Updating Source
 
