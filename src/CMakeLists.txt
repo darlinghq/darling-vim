@@ -15,6 +15,7 @@ include_directories(
 )
 
 set(vim_sources
+	alloc.c
 	arabic.c
 	arglist.c
 	auto/pathdef.c
@@ -53,7 +54,10 @@ set(vim_sources
 	fileio.c
 	filepath.c
 	findfile.c
+	float.c
 	fold.c
+	fuzzy.c
+	gc.c
 	getchar.c
 	gui_xim.c
 	hardcopy.c
@@ -67,7 +71,10 @@ set(vim_sources
 	insexpand.c
 	job.c
 	json.c
+	linematch.c
 	list.c
+	locale.c
+	logfile.c
 	locale.c
 	main.c
 	map.c
@@ -106,7 +113,9 @@ set(vim_sources
 	spell.c
 	spellfile.c
 	spellsuggest.c
+	strings.c
 	syntax.c
+	tabpanel.c
 	tag.c
 	term.c
 	terminal.c
@@ -115,13 +124,20 @@ set(vim_sources
 	textobject.c
 	textprop.c
 	time.c
+	tuple.c
 	typval.c
 	ui.c
 	undo.c
 	usercmd.c
 	userfunc.c
 	version.c
+	vim9class.c
+	vim9cmds.c
 	vim9compile.c
+	vim9execute.c
+	vim9expr.c
+	vim9generics.c
+	vim9instr.c
 	vim9execute.c
 	vim9script.c
 	vim9type.c

@@ -28,7 +28,12 @@
 /* Define when termcap.h defines outfuntype */
 /* #undef HAVE_OUTFUNTYPE */
 
+/* Define when del_curterm() is available */
+#define HAVE_DEL_CURTERM 1
+
 /* Define when __DATE__ " " __TIME__ can be used */
+
+/* Define when del_curterm() is available */
 #define HAVE_DATE_TIME 1
 
 /* Defined from $SOURCE_DATE_EPOCH, used as the build date */
@@ -68,7 +73,7 @@
 /* #undef USEMEMCPY */
 
 /* Define when "man -s 2" is to be used */
-#define USEMAN_S 1
+/* #undef USEMAN_S */
 
 /* Define to empty if the keyword does not work.  */
 /* #undef const */
@@ -137,26 +142,23 @@
 #define PTYRANGE0 "pqrstuvw"
 #define PTYRANGE1 "0123456789abcdef"
 
-/* Define as the return type of signal handlers (int or void).  */
-#define RETSIGTYPE void
-
-/* Define as the command at the end of signal handlers ("" or "return 0;").  */
-#define SIGRETURN return
-
 /* Define if struct sigcontext is present */
 #define HAVE_SIGCONTEXT 1
 
-/* Define if touuper/tolower only work on lower/upercase characters */
+/* Define if toupper/tolower only work on lower/uppercase characters */
 /* #undef BROKEN_TOUPPER */
 
 /* Define if stat() ignores a trailing slash */
 /* #undef STAT_IGNORES_SLASH */
 
+/* Define to nanoseconds field of struct stat */
+#define ST_MTIM_NSEC st_mtimespec.tv_nsec
+
 /* Define if tgetstr() has a second argument that is (char *) */
 /* #undef TGETSTR_CHAR_P */
 
 /* Define if tgetent() returns zero for an error */
-/* #undef TGETENT_ZERO_ERR */
+#define TGETENT_ZERO_ERR 0
 
 /* Define if the getcwd() function should not be used.  */
 /* #undef BAD_GETCWD */
@@ -216,11 +218,13 @@
 #define HAVE_STRPTIME 1
 #define HAVE_STRTOL 1
 /* #undef HAVE_CANBERRA */
+/* #undef HAVE_SODIUM */
 #define HAVE_ST_BLKSIZE 1
 #define HAVE_SYSCONF 1
 #define HAVE_SYSCTL 1
 /* #undef HAVE_SYSINFO */
 /* #undef HAVE_SYSINFO_MEM_UNIT */
+/* #undef HAVE_SYSINFO_UPTIME */
 #define HAVE_TGETENT 1
 #define HAVE_TOWLOWER 1
 #define HAVE_TOWUPPER 1
@@ -231,6 +235,9 @@
 #define HAVE_UTIME 1
 /* #undef HAVE_BIND_TEXTDOMAIN_CODESET */
 #define HAVE_MBLEN 1
+/* #define HAVE_TIMER_CREATE 1 */  /* only for macOS via Xcode */
+/* #define HAVE_CLOCK_GETTIME 1 */  /* only for macOS via Xcode */
+/* #define HAVE_XATTR 1 */ /* currently not support in Darwin */
 
 /* Define, if needed, for accessing large files. */
 /* #undef _LARGE_FILES */
@@ -242,6 +249,7 @@
 
 /* Define if you have the header file: */
 #define HAVE_DIRENT_H 1
+#define HAVE_DISPATCH_DISPATCH_H 1
 #define HAVE_ERRNO_H 1
 #define HAVE_FCNTL_H 1
 /* #undef HAVE_FRAME_H */
@@ -321,13 +329,10 @@
 #define HAVE_STRING_H 1
 
 /* Define if strings.h cannot be included when strings.h already is */
-/* #undef NO_STRINGS_WITH_STRING_H */
+#define NO_STRINGS_WITH_STRING_H 1
 
 /* Define if you want tiny features. */
 /* #undef FEAT_TINY */
-
-/* Define if you want small features. */
-/* #undef FEAT_SMALL */
 
 /* Define if you want normal features. */
 #define FEAT_NORMAL 1
@@ -508,3 +513,6 @@
 
 /* Define if _SC_SIGSTKSZ is available via sysconf() */
 /* #undef HAVE_SYSCONF_SIGSTKSZ */
+
+/* Define if you want to load libgpm dynamically */
+/* #undef DYNAMIC_GPM */

@@ -13,6 +13,7 @@
  * Vim originated from Stevie version 3.6 (Fish disk 217) by GRWalter (Fred)
  * It has been changed beyond recognition since then.
  *
+ * Differences between version 8.2 and 9.1 can be found with ":help version9".
  * Differences between version 7.4 and 8.x can be found with ":help version8".
  * Differences between version 6.4 and 7.x can be found with ":help version7".
  * Differences between version 5.8 and 6.x can be found with ":help version6".
@@ -51,29 +52,31 @@ init_longVersion(void)
 }
 
 # else
+char	*longVersion = NULL;
+
     void
 init_longVersion(void)
 {
-    if (longVersion == NULL)
-    {
-#ifdef BUILD_DATE
-	char *date_time = BUILD_DATE;
-#else
-	char *date_time = __DATE__ " " __TIME__;
-#endif
-	char *msg = _("%s (%s, compiled %s)");
-	size_t len = strlen(msg)
-		    + strlen(VIM_VERSION_LONG_ONLY)
-		    + strlen(VIM_VERSION_DATE_ONLY)
-		    + strlen(date_time);
+    if (longVersion != NULL)
+	return;
 
-	longVersion = alloc(len);
-	if (longVersion == NULL)
-	    longVersion = VIM_VERSION_LONG;
-	else
-	    vim_snprintf(longVersion, len, msg,
-			  VIM_VERSION_LONG_ONLY, VIM_VERSION_DATE_ONLY, date_time);
-    }
+#ifdef BUILD_DATE
+    char *date_time = BUILD_DATE;
+#else
+    char *date_time = __DATE__ " " __TIME__;
+#endif
+    char *msg = _("%s (%s, compiled %s)");
+    size_t len = strlen(msg)
+	+ strlen(VIM_VERSION_LONG_ONLY)
+	+ strlen(VIM_VERSION_DATE_ONLY)
+	+ strlen(date_time);
+
+    longVersion = alloc(len);
+    if (longVersion == NULL)
+	longVersion = VIM_VERSION_LONG;
+    else
+	vim_snprintf(longVersion, len, msg,
+		VIM_VERSION_LONG_ONLY, VIM_VERSION_DATE_ONLY, date_time);
 }
 # endif
 #else
@@ -131,15 +134,7 @@ static char *(features[]) =
 #else
 	"-browse",
 #endif
-#ifdef NO_BUILTIN_TCAPS
-	"-builtin_terms",
-#endif
-#ifdef SOME_BUILTIN_TCAPS
-	"+builtin_terms",
-#endif
-#ifdef ALL_BUILTIN_TCAPS
 	"++builtin_terms",
-#endif
 #ifdef FEAT_BYTEOFF
 	"+byte_offset",
 #else
@@ -150,11 +145,7 @@ static char *(features[]) =
 #else
 	"-channel",
 #endif
-#ifdef FEAT_CINDENT
 	"+cindent",
-#else
-	"-cindent",
-#endif
 #ifdef FEAT_CLIENTSERVER
 	"+clientserver",
 #else
@@ -167,11 +158,7 @@ static char *(features[]) =
 #endif
 	"+cmdline_compl",
 	"+cmdline_hist",
-#ifdef FEAT_CMDL_INFO
 	"+cmdline_info",
-#else
-	"-cmdline_info",
-#endif
 	"+comments",
 #ifdef FEAT_CONCEAL
 	"+conceal",
@@ -229,11 +216,7 @@ static char *(features[]) =
 #else
 	"-dnd",
 #endif
-#ifdef EBCDIC
-	"+ebcdic",
-#else
 	"-ebcdic",
-#endif
 #ifdef FEAT_EMACS_TAGS
 	"+emacs_tags",
 #else
@@ -251,32 +234,20 @@ static char *(features[]) =
 	"-extra_search",
 #endif
 	"-farsi",
-#ifdef FEAT_SEARCHPATH
 	"+file_in_path",
-#else
-	"-file_in_path",
-#endif
 #ifdef FEAT_FIND_ID
 	"+find_in_path",
 #else
 	"-find_in_path",
 #endif
-#ifdef FEAT_FLOAT
 	"+float",
-#else
-	"-float",
-#endif
 #ifdef FEAT_FOLDING
 	"+folding",
 #else
 	"-folding",
 #endif
-#ifdef FEAT_FOOTER
-	"+footer",
-#else
 	"-footer",
-#endif
-	    // only interesting on Unix systems
+	// only interesting on Unix systems
 #if !defined(USE_SYSTEM) && defined(UNIX)
 	"+fork()",
 #endif
@@ -310,11 +281,7 @@ static char *(features[]) =
 #else
 	"-job",
 #endif
-#ifdef FEAT_JUMPLIST
 	"+jumplist",
-#else
-	"-jumplist",
-#endif
 #ifdef FEAT_KEYMAP
 	"+keymap",
 #else
@@ -340,11 +307,7 @@ static char *(features[]) =
 #else
 	"-linebreak",
 #endif
-#ifdef FEAT_LISP
 	"+lispindent",
-#else
-	"-lispindent",
-#endif
 	"+listcmds",
 	"+localmap",
 #ifdef FEAT_LUA
@@ -381,7 +344,11 @@ static char *(features[]) =
 	"-mouse_dec",
 # endif
 # ifdef FEAT_MOUSE_GPM
+#  ifdef DYNAMIC_GPM
+	"+mouse_gpm/dyn",
+#  else
 	"+mouse_gpm",
+#  endif
 # else
 	"-mouse_gpm",
 # endif
@@ -461,11 +428,7 @@ static char *(features[]) =
 #else
 	"-packages",
 #endif
-#ifdef FEAT_PATH_EXTRA
 	"+path_extra",
-#else
-	"-path_extra",
-#endif
 #ifdef FEAT_PERL
 # ifdef DYNAMIC_PERL
 	"+perl/dyn",
@@ -511,7 +474,11 @@ static char *(features[]) =
 #endif
 #ifdef FEAT_PYTHON3
 # ifdef DYNAMIC_PYTHON3
+#  ifdef DYNAMIC_PYTHON3_STABLE_ABI
+	"+python3/dyn-stable",
+#  else
 	"+python3/dyn",
+#  endif
 # else
 	"+python3",
 # endif
@@ -548,10 +515,20 @@ static char *(features[]) =
 #else
 	"-signs",
 #endif
-#ifdef FEAT_SMARTINDENT
 	"+smartindent",
+#ifdef FEAT_SOCKETSERVER
+	"+socketserver",
 #else
-	"-smartindent",
+	"-socketserver",
+#endif
+#ifdef FEAT_SODIUM
+# ifdef DYNAMIC_SODIUM
+	"+sodium/dyn",
+# else
+	"+sodium",
+# endif
+#else
+	"-sodium",
 #endif
 #ifdef FEAT_SOUND
 	"+sound",
@@ -583,11 +560,12 @@ static char *(features[]) =
 #if defined(USE_SYSTEM) && defined(UNIX)
 	"+system()",
 #endif
-#ifdef FEAT_TAG_BINS
-	"+tag_binary",
+#if defined(FEAT_TABPANEL)
+	"+tabpanel",
 #else
-	"-tag_binary",
+	"-tabpanel",
 #endif
+	"+tag_binary",
 	"-tag_old_static",
 	"-tag_any_white",
 #ifdef FEAT_TCL
@@ -622,11 +600,7 @@ static char *(features[]) =
 #else
 	"-termresponse",
 #endif
-#ifdef FEAT_TEXTOBJ
 	"+textobjects",
-#else
-	"-textobjects",
-#endif
 #ifdef FEAT_PROP_POPUP
 	"+textprop",
 #else
@@ -645,11 +619,7 @@ static char *(features[]) =
 #else
 	"-timers",
 #endif
-#ifdef FEAT_TITLE
 	"+title",
-#else
-	"-title",
-#endif
 #ifdef FEAT_TOOLBAR
 	"+toolbar",
 #else
@@ -662,14 +632,15 @@ static char *(features[]) =
 	"-vartabs",
 #endif
 	"+vertsplit",
-	"+virtualedit",
-	"+visual",
-	"+visualextra",
+	"+vim9script",
 #ifdef FEAT_VIMINFO
 	"+viminfo",
 #else
 	"-viminfo",
 #endif
+	"+virtualedit",
+	"+visual",
+	"+visualextra",
 	"+vreplace",
 #ifdef MSWIN
 # ifdef FEAT_VTP
@@ -678,16 +649,18 @@ static char *(features[]) =
 	"-vtp",
 # endif
 #endif
-#ifdef FEAT_WILDIGN
+#ifdef FEAT_WAYLAND
+	"+wayland",
+#else
+	"-wayland",
+#endif
+#ifdef FEAT_WAYLAND_CLIPBOARD
+	"+wayland_clipboard",
+#else
+	"-wayland_clipboard",
+#endif
 	"+wildignore",
-#else
-	"-wildignore",
-#endif
-#ifdef FEAT_WILDMENU
 	"+wildmenu",
-#else
-	"-wildmenu",
-#endif
 	"+windows",
 #ifdef FEAT_WRITEBACKUP
 	"+writebackup",
@@ -701,6 +674,11 @@ static char *(features[]) =
 	"-X11",
 # endif
 #endif
+# ifdef FEAT_XATTR
+	"+xattr",
+# else
+	"-xattr",
+# endif
 #ifdef FEAT_XFONTSET
 	"+xfontset",
 #else
@@ -711,28 +689,24 @@ static char *(features[]) =
 #else
 	"-xim",
 #endif
-#ifdef MSWIN
+#if defined(MSWIN)
 # ifdef FEAT_XPM_W32
 	"+xpm_w32",
 # else
 	"-xpm_w32",
 # endif
-#else
-# ifdef HAVE_XPM
+#elif defined(HAVE_XPM)
 	"+xpm",
-# else
+#else
 	"-xpm",
-# endif
 #endif
 #if defined(UNIX) || defined(VMS)
-# ifdef USE_XSMP_INTERACT
+# if defined(USE_XSMP_INTERACT)
 	"+xsmp_interact",
-# else
-#  ifdef USE_XSMP
+# elif defined(USE_XSMP)
 	"+xsmp",
-#  else
+# else
 	"-xsmp",
-#  endif
 # endif
 # ifdef FEAT_XCLIPBOARD
 	"+xterm_clipboard",
@@ -750,1844 +724,6 @@ static char *(features[]) =
 
 static int included_patches[] =
 {   /* Add new patch number below this line */
-/**/
-    2671,
-/**/
-    2670,
-/**/
-    2669,
-/**/
-    2668,
-/**/
-    2667,
-/**/
-    2666,
-/**/
-    2665,
-/**/
-    2664,
-/**/
-    2663,
-/**/
-    2662,
-/**/
-    2661,
-/**/
-    2660,
-/**/
-    2659,
-/**/
-    2658,
-/**/
-    2657,
-/**/
-    2656,
-/**/
-    2655,
-/**/
-    2654,
-/**/
-    2653,
-/**/
-    2652,
-/**/
-    2651,
-/**/
-    2650,
-/**/
-    2649,
-/**/
-    2648,
-/**/
-    2647,
-/**/
-    2646,
-/**/
-    2645,
-/**/
-    2644,
-/**/
-    2643,
-/**/
-    2642,
-/**/
-    2641,
-/**/
-    2640,
-/**/
-    2639,
-/**/
-    2638,
-/**/
-    2637,
-/**/
-    2636,
-/**/
-    2635,
-/**/
-    2634,
-/**/
-    2633,
-/**/
-    2632,
-/**/
-    2631,
-/**/
-    2630,
-/**/
-    2629,
-/**/
-    2628,
-/**/
-    2627,
-/**/
-    2626,
-/**/
-    2625,
-/**/
-    2624,
-/**/
-    2623,
-/**/
-    2622,
-/**/
-    2621,
-/**/
-    2620,
-/**/
-    2619,
-/**/
-    2618,
-/**/
-    2617,
-/**/
-    2616,
-/**/
-    2615,
-/**/
-    2614,
-/**/
-    2613,
-/**/
-    2612,
-/**/
-    2611,
-/**/
-    2610,
-/**/
-    2609,
-/**/
-    2608,
-/**/
-    2607,
-/**/
-    2606,
-/**/
-    2605,
-/**/
-    2604,
-/**/
-    2603,
-/**/
-    2602,
-/**/
-    2601,
-/**/
-    2600,
-/**/
-    2599,
-/**/
-    2598,
-/**/
-    2597,
-/**/
-    2596,
-/**/
-    2595,
-/**/
-    2594,
-/**/
-    2593,
-/**/
-    2592,
-/**/
-    2591,
-/**/
-    2590,
-/**/
-    2589,
-/**/
-    2588,
-/**/
-    2587,
-/**/
-    2586,
-/**/
-    2585,
-/**/
-    2584,
-/**/
-    2583,
-/**/
-    2582,
-/**/
-    2581,
-/**/
-    2580,
-/**/
-    2579,
-/**/
-    2578,
-/**/
-    2577,
-/**/
-    2576,
-/**/
-    2575,
-/**/
-    2574,
-/**/
-    2573,
-/**/
-    2572,
-/**/
-    2571,
-/**/
-    2570,
-/**/
-    2569,
-/**/
-    2568,
-/**/
-    2567,
-/**/
-    2566,
-/**/
-    2565,
-/**/
-    2564,
-/**/
-    2563,
-/**/
-    2562,
-/**/
-    2561,
-/**/
-    2560,
-/**/
-    2559,
-/**/
-    2558,
-/**/
-    2557,
-/**/
-    2556,
-/**/
-    2555,
-/**/
-    2554,
-/**/
-    2553,
-/**/
-    2552,
-/**/
-    2551,
-/**/
-    2550,
-/**/
-    2549,
-/**/
-    2548,
-/**/
-    2547,
-/**/
-    2546,
-/**/
-    2545,
-/**/
-    2544,
-/**/
-    2543,
-/**/
-    2542,
-/**/
-    2541,
-/**/
-    2540,
-/**/
-    2539,
-/**/
-    2538,
-/**/
-    2537,
-/**/
-    2536,
-/**/
-    2535,
-/**/
-    2534,
-/**/
-    2533,
-/**/
-    2532,
-/**/
-    2531,
-/**/
-    2530,
-/**/
-    2529,
-/**/
-    2528,
-/**/
-    2527,
-/**/
-    2526,
-/**/
-    2525,
-/**/
-    2524,
-/**/
-    2523,
-/**/
-    2522,
-/**/
-    2521,
-/**/
-    2520,
-/**/
-    2519,
-/**/
-    2518,
-/**/
-    2517,
-/**/
-    2516,
-/**/
-    2515,
-/**/
-    2514,
-/**/
-    2513,
-/**/
-    2512,
-/**/
-    2511,
-/**/
-    2510,
-/**/
-    2509,
-/**/
-    2508,
-/**/
-    2507,
-/**/
-    2506,
-/**/
-    2505,
-/**/
-    2504,
-/**/
-    2503,
-/**/
-    2502,
-/**/
-    2501,
-/**/
-    2500,
-/**/
-    2499,
-/**/
-    2498,
-/**/
-    2497,
-/**/
-    2496,
-/**/
-    2495,
-/**/
-    2494,
-/**/
-    2493,
-/**/
-    2492,
-/**/
-    2491,
-/**/
-    2490,
-/**/
-    2489,
-/**/
-    2488,
-/**/
-    2487,
-/**/
-    2486,
-/**/
-    2485,
-/**/
-    2484,
-/**/
-    2483,
-/**/
-    2482,
-/**/
-    2481,
-/**/
-    2480,
-/**/
-    2479,
-/**/
-    2478,
-/**/
-    2477,
-/**/
-    2476,
-/**/
-    2475,
-/**/
-    2474,
-/**/
-    2473,
-/**/
-    2472,
-/**/
-    2471,
-/**/
-    2470,
-/**/
-    2469,
-/**/
-    2468,
-/**/
-    2467,
-/**/
-    2466,
-/**/
-    2465,
-/**/
-    2464,
-/**/
-    2463,
-/**/
-    2462,
-/**/
-    2461,
-/**/
-    2460,
-/**/
-    2459,
-/**/
-    2458,
-/**/
-    2457,
-/**/
-    2456,
-/**/
-    2455,
-/**/
-    2454,
-/**/
-    2453,
-/**/
-    2452,
-/**/
-    2451,
-/**/
-    2450,
-/**/
-    2449,
-/**/
-    2448,
-/**/
-    2447,
-/**/
-    2446,
-/**/
-    2445,
-/**/
-    2444,
-/**/
-    2443,
-/**/
-    2442,
-/**/
-    2441,
-/**/
-    2440,
-/**/
-    2439,
-/**/
-    2438,
-/**/
-    2437,
-/**/
-    2436,
-/**/
-    2435,
-/**/
-    2434,
-/**/
-    2433,
-/**/
-    2432,
-/**/
-    2431,
-/**/
-    2430,
-/**/
-    2429,
-/**/
-    2428,
-/**/
-    2427,
-/**/
-    2426,
-/**/
-    2425,
-/**/
-    2424,
-/**/
-    2423,
-/**/
-    2422,
-/**/
-    2421,
-/**/
-    2420,
-/**/
-    2419,
-/**/
-    2418,
-/**/
-    2417,
-/**/
-    2416,
-/**/
-    2415,
-/**/
-    2414,
-/**/
-    2413,
-/**/
-    2412,
-/**/
-    2411,
-/**/
-    2410,
-/**/
-    2409,
-/**/
-    2408,
-/**/
-    2407,
-/**/
-    2406,
-/**/
-    2405,
-/**/
-    2404,
-/**/
-    2403,
-/**/
-    2402,
-/**/
-    2401,
-/**/
-    2400,
-/**/
-    2399,
-/**/
-    2398,
-/**/
-    2397,
-/**/
-    2396,
-/**/
-    2395,
-/**/
-    2394,
-/**/
-    2393,
-/**/
-    2392,
-/**/
-    2391,
-/**/
-    2390,
-/**/
-    2389,
-/**/
-    2388,
-/**/
-    2387,
-/**/
-    2386,
-/**/
-    2385,
-/**/
-    2384,
-/**/
-    2383,
-/**/
-    2382,
-/**/
-    2381,
-/**/
-    2380,
-/**/
-    2379,
-/**/
-    2378,
-/**/
-    2377,
-/**/
-    2376,
-/**/
-    2375,
-/**/
-    2374,
-/**/
-    2373,
-/**/
-    2372,
-/**/
-    2371,
-/**/
-    2370,
-/**/
-    2369,
-/**/
-    2368,
-/**/
-    2367,
-/**/
-    2366,
-/**/
-    2365,
-/**/
-    2364,
-/**/
-    2363,
-/**/
-    2362,
-/**/
-    2361,
-/**/
-    2360,
-/**/
-    2359,
-/**/
-    2358,
-/**/
-    2357,
-/**/
-    2356,
-/**/
-    2355,
-/**/
-    2354,
-/**/
-    2353,
-/**/
-    2352,
-/**/
-    2351,
-/**/
-    2350,
-/**/
-    2349,
-/**/
-    2348,
-/**/
-    2347,
-/**/
-    2346,
-/**/
-    2345,
-/**/
-    2344,
-/**/
-    2343,
-/**/
-    2342,
-/**/
-    2341,
-/**/
-    2340,
-/**/
-    2339,
-/**/
-    2338,
-/**/
-    2337,
-/**/
-    2336,
-/**/
-    2335,
-/**/
-    2334,
-/**/
-    2333,
-/**/
-    2332,
-/**/
-    2331,
-/**/
-    2330,
-/**/
-    2329,
-/**/
-    2328,
-/**/
-    2327,
-/**/
-    2326,
-/**/
-    2325,
-/**/
-    2324,
-/**/
-    2323,
-/**/
-    2322,
-/**/
-    2321,
-/**/
-    2320,
-/**/
-    2319,
-/**/
-    2318,
-/**/
-    2317,
-/**/
-    2316,
-/**/
-    2315,
-/**/
-    2314,
-/**/
-    2313,
-/**/
-    2312,
-/**/
-    2311,
-/**/
-    2310,
-/**/
-    2309,
-/**/
-    2308,
-/**/
-    2307,
-/**/
-    2306,
-/**/
-    2305,
-/**/
-    2304,
-/**/
-    2303,
-/**/
-    2302,
-/**/
-    2301,
-/**/
-    2300,
-/**/
-    2299,
-/**/
-    2298,
-/**/
-    2297,
-/**/
-    2296,
-/**/
-    2295,
-/**/
-    2294,
-/**/
-    2293,
-/**/
-    2292,
-/**/
-    2291,
-/**/
-    2290,
-/**/
-    2289,
-/**/
-    2288,
-/**/
-    2287,
-/**/
-    2286,
-/**/
-    2285,
-/**/
-    2284,
-/**/
-    2283,
-/**/
-    2282,
-/**/
-    2281,
-/**/
-    2280,
-/**/
-    2279,
-/**/
-    2278,
-/**/
-    2277,
-/**/
-    2276,
-/**/
-    2275,
-/**/
-    2274,
-/**/
-    2273,
-/**/
-    2272,
-/**/
-    2271,
-/**/
-    2270,
-/**/
-    2269,
-/**/
-    2268,
-/**/
-    2267,
-/**/
-    2266,
-/**/
-    2265,
-/**/
-    2264,
-/**/
-    2263,
-/**/
-    2262,
-/**/
-    2261,
-/**/
-    2260,
-/**/
-    2259,
-/**/
-    2258,
-/**/
-    2257,
-/**/
-    2256,
-/**/
-    2255,
-/**/
-    2254,
-/**/
-    2253,
-/**/
-    2252,
-/**/
-    2251,
-/**/
-    2250,
-/**/
-    2249,
-/**/
-    2248,
-/**/
-    2247,
-/**/
-    2246,
-/**/
-    2245,
-/**/
-    2244,
-/**/
-    2243,
-/**/
-    2242,
-/**/
-    2241,
-/**/
-    2240,
-/**/
-    2239,
-/**/
-    2238,
-/**/
-    2237,
-/**/
-    2236,
-/**/
-    2235,
-/**/
-    2234,
-/**/
-    2233,
-/**/
-    2232,
-/**/
-    2231,
-/**/
-    2230,
-/**/
-    2229,
-/**/
-    2228,
-/**/
-    2227,
-/**/
-    2226,
-/**/
-    2225,
-/**/
-    2224,
-/**/
-    2223,
-/**/
-    2222,
-/**/
-    2221,
-/**/
-    2220,
-/**/
-    2219,
-/**/
-    2218,
-/**/
-    2217,
-/**/
-    2216,
-/**/
-    2215,
-/**/
-    2214,
-/**/
-    2213,
-/**/
-    2212,
-/**/
-    2211,
-/**/
-    2210,
-/**/
-    2209,
-/**/
-    2208,
-/**/
-    2207,
-/**/
-    2206,
-/**/
-    2205,
-/**/
-    2204,
-/**/
-    2203,
-/**/
-    2202,
-/**/
-    2201,
-/**/
-    2200,
-/**/
-    2199,
-/**/
-    2198,
-/**/
-    2197,
-/**/
-    2196,
-/**/
-    2195,
-/**/
-    2194,
-/**/
-    2193,
-/**/
-    2192,
-/**/
-    2191,
-/**/
-    2190,
-/**/
-    2189,
-/**/
-    2188,
-/**/
-    2187,
-/**/
-    2186,
-/**/
-    2185,
-/**/
-    2184,
-/**/
-    2183,
-/**/
-    2182,
-/**/
-    2181,
-/**/
-    2180,
-/**/
-    2179,
-/**/
-    2178,
-/**/
-    2177,
-/**/
-    2176,
-/**/
-    2175,
-/**/
-    2174,
-/**/
-    2173,
-/**/
-    2172,
-/**/
-    2171,
-/**/
-    2170,
-/**/
-    2169,
-/**/
-    2168,
-/**/
-    2167,
-/**/
-    2166,
-/**/
-    2165,
-/**/
-    2164,
-/**/
-    2163,
-/**/
-    2162,
-/**/
-    2161,
-/**/
-    2160,
-/**/
-    2159,
-/**/
-    2158,
-/**/
-    2157,
-/**/
-    2156,
-/**/
-    2155,
-/**/
-    2154,
-/**/
-    2153,
-/**/
-    2152,
-/**/
-    2151,
-/**/
-    2150,
-/**/
-    2149,
-/**/
-    2148,
-/**/
-    2147,
-/**/
-    2146,
-/**/
-    2145,
-/**/
-    2144,
-/**/
-    2143,
-/**/
-    2142,
-/**/
-    2141,
-/**/
-    2140,
-/**/
-    2139,
-/**/
-    2138,
-/**/
-    2137,
-/**/
-    2136,
-/**/
-    2135,
-/**/
-    2134,
-/**/
-    2133,
-/**/
-    2132,
-/**/
-    2131,
-/**/
-    2130,
-/**/
-    2129,
-/**/
-    2128,
-/**/
-    2127,
-/**/
-    2126,
-/**/
-    2125,
-/**/
-    2124,
-/**/
-    2123,
-/**/
-    2122,
-/**/
-    2121,
-/**/
-    2120,
-/**/
-    2119,
-/**/
-    2118,
-/**/
-    2117,
-/**/
-    2116,
-/**/
-    2115,
-/**/
-    2114,
-/**/
-    2113,
-/**/
-    2112,
-/**/
-    2111,
-/**/
-    2110,
-/**/
-    2109,
-/**/
-    2108,
-/**/
-    2107,
-/**/
-    2106,
-/**/
-    2105,
-/**/
-    2104,
-/**/
-    2103,
-/**/
-    2102,
-/**/
-    2101,
-/**/
-    2100,
-/**/
-    2099,
-/**/
-    2098,
-/**/
-    2097,
-/**/
-    2096,
-/**/
-    2095,
-/**/
-    2094,
-/**/
-    2093,
-/**/
-    2092,
-/**/
-    2091,
-/**/
-    2090,
-/**/
-    2089,
-/**/
-    2088,
-/**/
-    2087,
-/**/
-    2086,
-/**/
-    2085,
-/**/
-    2084,
-/**/
-    2083,
-/**/
-    2082,
-/**/
-    2081,
-/**/
-    2080,
-/**/
-    2079,
-/**/
-    2078,
-/**/
-    2077,
-/**/
-    2076,
-/**/
-    2075,
-/**/
-    2074,
-/**/
-    2073,
-/**/
-    2072,
-/**/
-    2071,
-/**/
-    2070,
-/**/
-    2069,
-/**/
-    2068,
-/**/
-    2067,
-/**/
-    2066,
-/**/
-    2065,
-/**/
-    2064,
-/**/
-    2063,
-/**/
-    2062,
-/**/
-    2061,
-/**/
-    2060,
-/**/
-    2059,
-/**/
-    2058,
-/**/
-    2057,
-/**/
-    2056,
-/**/
-    2055,
-/**/
-    2054,
-/**/
-    2053,
-/**/
-    2052,
-/**/
-    2051,
-/**/
-    2050,
-/**/
-    2049,
-/**/
-    2048,
-/**/
-    2047,
-/**/
-    2046,
-/**/
-    2045,
-/**/
-    2044,
-/**/
-    2043,
-/**/
-    2042,
-/**/
-    2041,
-/**/
-    2040,
-/**/
-    2039,
-/**/
-    2038,
-/**/
-    2037,
-/**/
-    2036,
-/**/
-    2035,
-/**/
-    2034,
-/**/
-    2033,
-/**/
-    2032,
-/**/
-    2031,
-/**/
-    2030,
-/**/
-    2029,
-/**/
-    2028,
-/**/
-    2027,
-/**/
-    2026,
-/**/
-    2025,
-/**/
-    2024,
-/**/
-    2023,
-/**/
-    2022,
-/**/
-    2021,
-/**/
-    2020,
-/**/
-    2019,
-/**/
-    2018,
-/**/
-    2017,
-/**/
-    2016,
-/**/
-    2015,
-/**/
-    2014,
-/**/
-    2013,
-/**/
-    2012,
-/**/
-    2011,
-/**/
-    2010,
-/**/
-    2009,
-/**/
-    2008,
-/**/
-    2007,
-/**/
-    2006,
-/**/
-    2005,
-/**/
-    2004,
-/**/
-    2003,
-/**/
-    2002,
-/**/
-    2001,
-/**/
-    2000,
-/**/
-    1999,
-/**/
-    1998,
-/**/
-    1997,
-/**/
-    1996,
-/**/
-    1995,
-/**/
-    1994,
-/**/
-    1993,
-/**/
-    1992,
-/**/
-    1991,
-/**/
-    1990,
-/**/
-    1989,
-/**/
-    1988,
-/**/
-    1987,
-/**/
-    1986,
-/**/
-    1985,
-/**/
-    1984,
-/**/
-    1983,
-/**/
-    1982,
-/**/
-    1981,
-/**/
-    1980,
-/**/
-    1979,
-/**/
-    1978,
-/**/
-    1977,
-/**/
-    1976,
-/**/
-    1975,
-/**/
-    1974,
-/**/
-    1973,
-/**/
-    1972,
-/**/
-    1971,
-/**/
-    1970,
-/**/
-    1969,
-/**/
-    1968,
-/**/
-    1967,
-/**/
-    1966,
-/**/
-    1965,
-/**/
-    1964,
-/**/
-    1963,
-/**/
-    1962,
-/**/
-    1961,
-/**/
-    1960,
-/**/
-    1959,
-/**/
-    1958,
-/**/
-    1957,
-/**/
-    1956,
-/**/
-    1955,
-/**/
-    1954,
-/**/
-    1953,
-/**/
-    1952,
-/**/
-    1951,
-/**/
-    1950,
-/**/
-    1949,
-/**/
-    1948,
-/**/
-    1947,
-/**/
-    1946,
-/**/
-    1945,
-/**/
-    1944,
-/**/
-    1943,
-/**/
-    1942,
-/**/
-    1941,
-/**/
-    1940,
-/**/
-    1939,
-/**/
-    1938,
-/**/
-    1937,
-/**/
-    1936,
-/**/
-    1935,
-/**/
-    1934,
-/**/
-    1933,
-/**/
-    1932,
-/**/
-    1931,
-/**/
-    1930,
-/**/
-    1929,
-/**/
-    1928,
-/**/
-    1927,
-/**/
-    1926,
-/**/
-    1925,
-/**/
-    1924,
-/**/
-    1923,
-/**/
-    1922,
-/**/
-    1921,
-/**/
-    1920,
-/**/
-    1919,
-/**/
-    1918,
-/**/
-    1917,
-/**/
-    1916,
-/**/
-    1915,
-/**/
-    1914,
-/**/
-    1913,
-/**/
-    1912,
-/**/
-    1911,
-/**/
-    1910,
-/**/
-    1909,
-/**/
-    1908,
-/**/
-    1907,
-/**/
-    1906,
-/**/
-    1905,
-/**/
-    1904,
-/**/
-    1903,
-/**/
-    1902,
-/**/
-    1901,
-/**/
-    1900,
-/**/
-    1899,
-/**/
-    1898,
-/**/
-    1897,
-/**/
-    1896,
-/**/
-    1895,
-/**/
-    1894,
-/**/
-    1893,
-/**/
-    1892,
-/**/
-    1891,
-/**/
-    1890,
-/**/
-    1889,
-/**/
-    1888,
-/**/
-    1887,
-/**/
-    1886,
-/**/
-    1885,
-/**/
-    1884,
-/**/
-    1883,
-/**/
-    1882,
-/**/
-    1881,
-/**/
-    1880,
-/**/
-    1879,
-/**/
-    1878,
-/**/
-    1877,
-/**/
-    1876,
-/**/
-    1875,
-/**/
-    1874,
-/**/
-    1873,
-/**/
-    1872,
-/**/
-    1871,
-/**/
-    1870,
-/**/
-    1869,
-/**/
-    1868,
-/**/
-    1867,
-/**/
-    1866,
-/**/
-    1865,
-/**/
-    1864,
-/**/
-    1863,
-/**/
-    1862,
-/**/
-    1861,
-/**/
-    1860,
-/**/
-    1859,
-/**/
-    1858,
-/**/
-    1857,
-/**/
-    1856,
-/**/
-    1855,
-/**/
-    1854,
-/**/
-    1853,
-/**/
-    1852,
-/**/
-    1851,
-/**/
-    1850,
-/**/
-    1849,
-/**/
-    1848,
-/**/
-    1847,
-/**/
-    1846,
-/**/
-    1845,
-/**/
-    1844,
-/**/
-    1843,
-/**/
-    1842,
-/**/
-    1841,
-/**/
-    1840,
-/**/
-    1839,
-/**/
-    1838,
-/**/
-    1837,
-/**/
-    1836,
-/**/
-    1835,
-/**/
-    1834,
-/**/
-    1833,
-/**/
-    1832,
-/**/
-    1831,
-/**/
-    1830,
-/**/
-    1829,
-/**/
-    1828,
-/**/
-    1827,
-/**/
-    1826,
-/**/
-    1825,
-/**/
-    1824,
-/**/
-    1823,
-/**/
-    1822,
-/**/
-    1821,
-/**/
-    1820,
-/**/
-    1819,
-/**/
-    1818,
-/**/
-    1817,
-/**/
-    1816,
-/**/
-    1815,
-/**/
-    1814,
-/**/
-    1813,
-/**/
-    1812,
-/**/
-    1811,
-/**/
-    1810,
-/**/
-    1809,
-/**/
-    1808,
-/**/
-    1807,
-/**/
-    1806,
-/**/
-    1805,
-/**/
-    1804,
-/**/
-    1803,
-/**/
-    1802,
-/**/
-    1801,
-/**/
-    1800,
-/**/
-    1799,
-/**/
-    1798,
-/**/
-    1797,
-/**/
-    1796,
-/**/
-    1795,
-/**/
-    1794,
-/**/
-    1793,
-/**/
-    1792,
-/**/
-    1791,
-/**/
-    1790,
-/**/
-    1789,
-/**/
-    1788,
-/**/
-    1787,
-/**/
-    1786,
-/**/
-    1785,
-/**/
-    1784,
-/**/
-    1783,
-/**/
-    1782,
-/**/
-    1781,
-/**/
-    1780,
-/**/
-    1779,
-/**/
-    1778,
-/**/
-    1777,
-/**/
-    1776,
-/**/
-    1775,
-/**/
-    1774,
-/**/
-    1773,
-/**/
-    1772,
-/**/
-    1771,
-/**/
-    1770,
-/**/
-    1769,
-/**/
-    1768,
-/**/
-    1767,
-/**/
-    1766,
-/**/
-    1765,
-/**/
-    1764,
-/**/
-    1763,
-/**/
-    1762,
-/**/
-    1761,
-/**/
-    1760,
-/**/
-    1759,
-/**/
-    1758,
-/**/
-    1757,
-/**/
-    1756,
-/**/
-    1755,
-/**/
-    1754,
-/**/
-    1753,
 /**/
     1752,
 /**/
@@ -6127,12 +4263,14 @@ has_patch(int n)
 
     // Perform a binary search.
     l = 0;
-    h = (int)(sizeof(included_patches) / sizeof(included_patches[0])) - 1;
-    while (l < h)
+    h = (int)ARRAY_LENGTH(included_patches) - 1;
+    for (;;)
     {
 	m = (l + h) / 2;
 	if (included_patches[m] == n)
 	    return TRUE;
+	if (l == h)
+	    break;
 	if (included_patches[m] < n)
 	    h = m;
 	else
@@ -6163,7 +4301,7 @@ ex_version(exarg_T *eap)
     static void
 version_msg_wrap(char_u *s, int wrap)
 {
-    int		len = (int)vim_strsize(s) + (wrap ? 2 : 0);
+    int		len = vim_strsize(s) + (wrap ? 2 : 0);
 
     if (!got_int && len < (int)Columns && msg_col + len >= (int)Columns
 								&& *s != '\n')
@@ -6215,7 +4353,7 @@ list_in_columns(char_u **items, int size, int current)
     // width.
     for (i = 0; size < 0 ? items[i] != NULL : i < size; ++i)
     {
-	int l = (int)vim_strsize(items[i]) + (i == current ? 2 : 0);
+	int l = vim_strsize(items[i]) + (i == current ? 2 : 0);
 
 	if (l > width)
 	    width = l;
@@ -6238,7 +4376,7 @@ list_in_columns(char_u **items, int size, int current)
     // The rightmost column doesn't need a separator.
     // Sacrifice it to fit in one more column if possible.
     ncol = (int) (Columns + 1) / width;
-    nrow = item_count / ncol + (item_count % ncol ? 1 : 0);
+    nrow = item_count / ncol + ((item_count % ncol) ? 1 : 0);
 
     // "i" counts columns then rows.  "idx" counts rows then columns.
     for (i = 0; !got_int && i < nrow * ncol; ++i)
@@ -6301,13 +4439,21 @@ list_version(void)
 # ifdef FEAT_GUI_MSWIN
 #  ifdef VIMDLL
 #   ifdef _WIN64
-    msg_puts(_("\nMS-Windows 64-bit GUI/console version"));
+#    if defined(_M_ARM64) || defined(_M_ARM64EC)
+     msg_puts(_("\nMS-Windows ARM64 GUI/console version"));
+#    else
+     msg_puts(_("\nMS-Windows 64-bit GUI/console version"));
+#    endif
 #   else
     msg_puts(_("\nMS-Windows 32-bit GUI/console version"));
 #   endif
 #  else
 #   ifdef _WIN64
-    msg_puts(_("\nMS-Windows 64-bit GUI version"));
+#    if defined(_M_ARM64) || defined(_M_ARM64EC)
+     msg_puts(_("\nMS-Windows ARM64 GUI version"));
+#    else
+     msg_puts(_("\nMS-Windows 64-bit GUI version"));
+#    endif
 #   else
     msg_puts(_("\nMS-Windows 32-bit GUI version"));
 #   endif
@@ -6317,7 +4463,11 @@ list_version(void)
 #  endif
 # else
 #  ifdef _WIN64
+#   if defined(_M_ARM64) || defined(_M_ARM64EC)
+    msg_puts(_("\nMS-Windows ARM64 console version"));
+#   else
     msg_puts(_("\nMS-Windows 64-bit console version"));
+#   endif
 #  else
     msg_puts(_("\nMS-Windows 32-bit console version"));
 #  endif
@@ -6337,13 +4487,19 @@ list_version(void)
 #endif
 
 #ifdef VMS
-    msg_puts(_("\nOpenVMS version"));
+    msg_puts(_("\nOpenVMS (build) arch, version"));
 # ifdef HAVE_PATHDEF
     if (*compiled_arch != NUL)
     {
-	msg_puts(" - ");
+	msg_puts(": ");
 	msg_puts((char *)compiled_arch);
+	if (*compiled_vers != NUL)
+	{
+	    msg_puts(", ");
+	    msg_puts((char *)compiled_vers);
+	}
     }
+
 # endif
 
 #endif
@@ -6354,7 +4510,7 @@ list_version(void)
     {
 	msg_puts(_("\nIncluded patches: "));
 	first = -1;
-	i = (int)(sizeof(included_patches) / sizeof(included_patches[0])) - 1;
+	i = (int)ARRAY_LENGTH(included_patches) - 1;
 	while (--i >= 0)
 	{
 	    if (first < 0)
@@ -6410,61 +4566,31 @@ list_version(void)
     }
 #endif
 
-#ifdef FEAT_HUGE
+#if defined(FEAT_HUGE)
     msg_puts(_("\nHuge version "));
-#else
-# ifdef FEAT_BIG
-    msg_puts(_("\nBig version "));
-# else
-#  ifdef FEAT_NORMAL
+#elif defined(FEAT_NORMAL)
     msg_puts(_("\nNormal version "));
-#  else
-#   ifdef FEAT_SMALL
-    msg_puts(_("\nSmall version "));
-#   else
-    msg_puts(_("\nTiny version "));
-#   endif
-#  endif
-# endif
-#endif
-#ifndef FEAT_GUI
-    msg_puts(_("without GUI."));
 #else
-# ifdef FEAT_GUI_GTK
-#  ifdef USE_GTK3
+    msg_puts(_("\nTiny version "));
+#endif
+#if !defined(FEAT_GUI)
+    msg_puts(_("without GUI."));
+#elif defined(FEAT_GUI_GTK)
+# if defined(USE_GTK3)
     msg_puts(_("with GTK3 GUI."));
-#  else
-#   ifdef FEAT_GUI_GNOME
-     msg_puts(_("with GTK2-GNOME GUI."));
-#   else
-     msg_puts(_("with GTK2 GUI."));
-#   endif
-# endif
+# elif defined(FEAT_GUI_GNOME)
+    msg_puts(_("with GTK2-GNOME GUI."));
 # else
-#  ifdef FEAT_GUI_MOTIF
-    msg_puts(_("with X11-Motif GUI."));
-#  else
-#   ifdef FEAT_GUI_ATHENA
-#    ifdef FEAT_GUI_NEXTAW
-    msg_puts(_("with X11-neXtaw GUI."));
-#    else
-    msg_puts(_("with X11-Athena GUI."));
-#    endif
-#   else
-#    ifdef FEAT_GUI_HAIKU
-    msg_puts(_("with Haiku GUI."));
-#    else
-#     ifdef FEAT_GUI_PHOTON
-    msg_puts(_("with Photon GUI."));
-#     else
-#      if defined(MSWIN)
-    msg_puts(_("with GUI."));
-#      endif
-#     endif
-#    endif
-#   endif
-#  endif
+    msg_puts(_("with GTK2 GUI."));
 # endif
+#elif defined(FEAT_GUI_MOTIF)
+    msg_puts(_("with X11-Motif GUI."));
+#elif defined(FEAT_GUI_HAIKU)
+    msg_puts(_("with Haiku GUI."));
+#elif defined(FEAT_GUI_PHOTON)
+    msg_puts(_("with Photon GUI."));
+#elif defined(MSWIN)
+    msg_puts(_("with GUI."));
 #endif
     version_msg(_("  Features included (+) or not (-):\n"));
 
@@ -6487,9 +4613,20 @@ list_version(void)
     version_msg(USR_VIMRC_FILE2);
     version_msg("\"\n");
 #endif
-#ifdef USR_VIMRC_FILE3
+#if defined(USR_VIMRC_FILE3) && defined(XDG_VIMRC_FILE)
     version_msg(_(" 3rd user vimrc file: \""));
     version_msg(USR_VIMRC_FILE3);
+    version_msg("\"\n");
+    version_msg(_(" 4th user vimrc file: \""));
+    version_msg((char *)(XDG_VIMRC_FILE));
+    version_msg("\"\n");
+#elif defined(USR_VIMRC_FILE3)
+    version_msg(_(" 3rd user vimrc file: \""));
+    version_msg(USR_VIMRC_FILE3);
+    version_msg("\"\n");
+#elif defined(XDG_VIMRC_FILE)
+    version_msg(_(" 3rd user vimrc file: \""));
+    version_msg((char *)(XDG_VIMRC_FILE));
     version_msg("\"\n");
 #endif
 #ifdef USR_EXRC_FILE
@@ -6611,7 +4748,7 @@ intro_message(
 	"",
 	N_("type  :q<Enter>               to exit         "),
 	N_("type  :help<Enter>  or  <F1>  for on-line help"),
-	N_("type  :help version8<Enter>   for version info"),
+	N_("type  :help version9<Enter>   for version info"),
 	NULL,
 	"",
 	N_("Running in Vi compatible mode"),
@@ -6645,7 +4782,7 @@ intro_message(
 #endif
 
     // blanklines = screen height - # message lines
-    blanklines = (int)Rows - ((sizeof(lines) / sizeof(char *)) - 1);
+    blanklines = (int)Rows - (ARRAY_LENGTH(lines) - 1);
     if (!p_cp)
 	blanklines += 4;  // add 4 for not showing "Vi compatible" message
 
@@ -6662,9 +4799,9 @@ intro_message(
 
     // start displaying the message lines after half of the blank lines
     row = blanklines / 2;
-    if ((row >= 2 && Columns >= 50) || colon)
+    if ((row >= 2 && topframe->fr_width >= 50) || colon)
     {
-	for (i = 0; i < (int)(sizeof(lines) / sizeof(char *)); ++i)
+	for (i = 0; i < (int)ARRAY_LENGTH(lines); ++i)
 	{
 	    p = lines[i];
 #ifdef FEAT_GUI
@@ -6734,9 +4871,9 @@ do_intro_line(
 	if (highest_patch())
 	{
 	    // Check for 9.9x or 9.9xx, alpha/beta version
-	    if (isalpha((int)vers[3]))
+	    if (SAFE_isalpha((int)vers[3]))
 	    {
-		int len = (isalpha((int)vers[4])) ? 5 : 4;
+		int len = (SAFE_isalpha((int)vers[4])) ? 5 : 4;
 		sprintf((char *)vers + len, ".%d%s", highest_patch(),
 							 mediumVersion + len);
 	    }
@@ -6745,7 +4882,7 @@ do_intro_line(
 	}
 	col += (int)STRLEN(vers);
     }
-    col = (Columns - col) / 2;
+    col = (topframe->fr_width - col) / 2;
     if (col < 0)
 	col = 0;
 
@@ -6764,13 +4901,14 @@ do_intro_line(
 	    else
 		clen += byte2cells(p[l]);
 	}
-	screen_puts_len(p, l, row, col, *p == '<' ? HL_ATTR(HLF_8) : attr);
+	screen_puts_len(p, l, row, col + firstwin->w_wincol,
+		*p == '<' ? HL_ATTR(HLF_8) : attr);
 	col += clen;
     }
 
     // Add the version number to the version line.
     if (add_version)
-	screen_puts(vers, row, col, 0);
+	screen_puts(vers, row, col + firstwin->w_wincol, 0);
 }
 
 /*
@@ -6780,6 +4918,9 @@ do_intro_line(
 ex_intro(exarg_T *eap UNUSED)
 {
     screenclear();
+#if defined(FEAT_TABPANEL)
+    draw_tabpanel();
+#endif
     intro_message(TRUE);
     wait_return(TRUE);
 }
